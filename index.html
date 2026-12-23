@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TSL Thai Flashcards — Vocabulario Tailandés–Español (Anki SRS)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=h_W8vbivhox7Otfh9fd8HwvNr_-1_1MH1iSi-F2UKB4sy1oyszjN8pFGHknfyKokYQNjez44UI3bJRs5EiSkMA4TeZ_FxyfP9yYkIY9To6gaDzaxqo5lG6R2MFd0Zkpeb80CHpOrwHQeiR4pDgxK3qow0zBEXF699EJZUHuWrlz0Lv5sq90ML1oukye2GahjnQfH9T6DmmMEXERp5BYcWYqNBPcUPVv6LT51sKNWEVw8ORshS5STTl6jHDPj-sM1ds8AStPgqImRofBc6wJgSqBt7o2G73dPqtNFllpFS5bSv0aqmoL1oCBrCcRsUH21-efdcvTI3BPpsbnoj8rIDA" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMk56STRaV0ppTnpRMk1qTm1NalJoTURBd05qWXpOVE13TVRabE5qYzVaREEwWVRRMFpqTTJZVFl5TXpBNFpESVNDeElIRUlTaTB2eWhBaGdCJmZpbGVuYW1lPWluZGV4LXVwZGF0ZWQuaHRtbCZvcGk9MTAzMTM1MDUw"/><script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -389,7 +389,7 @@
   </div>
 
   <!-- Footer -->
-  <footer class="mt-auto py-4 text-center text-xs text-slate-500 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70">
+  <footer class="mt-auto py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center text-xs text-slate-500 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70">
     Atajos: <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">Espacio</kbd> Mostrar • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">←/→</kbd> Navegar • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">1</kbd> Repasar • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">2</kbd> Difícil • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">3</kbd> Bien • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">4</kbd> Muy fácil • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">R</kbd> Audio
   </footer>
 
@@ -2161,24 +2161,28 @@
       state.mixCurrent = state.dir === 'mix' ? (Math.random() < 0.5 ? 'th-es' : 'es-th') : state.dir;
     }
 
-    // Voz th-TH
-    let thaiAudioEl = null;
+    // Voz th-TH (sin respaldo bloqueado de Google TTS en GitHub Pages)
     let audioPlaySeq = 0;
+    let audioCtx = null;
+
+    function unlockWebAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (_) {}
+    }
 
     function stopAllThaiAudio() {
       audioPlaySeq += 1;
-      if (thaiAudioEl) {
-        try {
-          thaiAudioEl.pause();
-          thaiAudioEl.onended = null;
-          thaiAudioEl.onerror = null;
-          thaiAudioEl.removeAttribute('src');
-          thaiAudioEl.load();
-        } catch (_) {}
-      }
       if ('speechSynthesis' in window) {
         try {
-          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
         } catch (_) {}
       }
     }
@@ -2189,7 +2193,7 @@
       const scoreVoice = (v) => {
         const name = (v.name || '').toLowerCase();
         let score = 0;
-        if (name.includes('premwadee') || name.includes('achara')) score += 90;
+        if (name.includes('kanya') || name.includes('premwadee') || name.includes('achara')) score += 90;
         if (name.includes('natural') || name.includes('neural')) score += 75;
         if (name.includes('google')) score += 65;
         if (name.includes('premium') || name.includes('enhanced') || name.includes('siri')) score += 55;
@@ -2203,39 +2207,15 @@
     function checkThaiVoice() {
       const statusEl = document.getElementById('voiceStatus');
       if (!('speechSynthesis' in window)) {
-        statusEl.textContent = 'Voz tailandesa (única)';
+        statusEl.textContent = 'Sin TTS en navegador';
         return;
       }
-      const voices = window.speechSynthesis.getVoices();
+      const voices = window.speechSynthesis.getVoices() || [];
       const best = pickBestThaiVoice(voices);
       if (best) {
         statusEl.textContent = `Voz: ${best.name}`;
       } else {
-        statusEl.textContent = 'Voz th-TH (TTS único)';
-      }
-    }
-
-    function playFallbackThaiAudio(text, rate, seq) {
-      if (seq !== audioPlaySeq) return;
-      try {
-        if (!thaiAudioEl) {
-          thaiAudioEl = new Audio();
-        }
-        thaiAudioEl.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&q=${encodeURIComponent(text)}`;
-        thaiAudioEl.playbackRate = Math.min(1.25, Math.max(0.6, rate));
-        thaiAudioEl.onended = () => {
-          if (seq === audioPlaySeq) {
-            thaiAudioEl.removeAttribute('src');
-          }
-        };
-        thaiAudioEl.onerror = () => {
-          if (seq === audioPlaySeq) toast('Audio no disponible');
-        };
-        thaiAudioEl.play().catch(() => {
-          if (seq === audioPlaySeq) toast('No se pudo reproducir audio tailandés');
-        });
-      } catch (_) {
-        if (seq === audioPlaySeq) toast('Audio no disponible');
+        statusEl.textContent = 'Sin voz th-TH instalada';
       }
     }
 
@@ -2244,38 +2224,35 @@
       const clean = text.replace(/[()]/g, '').trim();
       if (!clean) return;
 
+      unlockWebAudio();
+
+      if (!('speechSynthesis' in window)) {
+        toast('Este navegador no soporta síntesis de voz');
+        return;
+      }
+
       stopAllThaiAudio();
       const seq = audioPlaySeq;
 
-      const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+      const voices = window.speechSynthesis.getVoices() || [];
       const bestVoice = pickBestThaiVoice(voices);
 
-      // Si hay voz nativa th-TH disponible, usar EXCLUSIVAMENTE esa voz (nunca lanzar fallback en paralelo)
-      if (bestVoice && 'speechSynthesis' in window) {
-        try {
-          const u = new SpeechSynthesisUtterance(clean);
-          u.lang = 'th-TH';
-          u.voice = bestVoice;
-          u.rate = rate;
-          u.pitch = 1.0;
-          let fallbackUsed = false;
-          u.onerror = () => {
-            if (seq !== audioPlaySeq || fallbackUsed) return;
-            fallbackUsed = true;
-            playFallbackThaiAudio(clean, rate, seq);
-          };
-          setTimeout(() => {
-            if (seq !== audioPlaySeq) return;
-            window.speechSynthesis.speak(u);
-          }, 30);
-          return;
-        } catch (_) {
-          playFallbackThaiAudio(clean, rate, seq);
-          return;
-        }
+      try {
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'th-TH';
+        if (bestVoice) u.voice = bestVoice;
+        u.rate = Math.min(1.5, Math.max(0.5, rate));
+        u.pitch = 1.0;
+        u.onerror = (ev) => {
+          if (seq !== audioPlaySeq) return;
+          if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') {
+            toast('Voz th-TH no disponible en este dispositivo');
+          }
+        };
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        toast('No se pudo reproducir la voz tailandesa');
       }
-
-      playFallbackThaiAudio(clean, rate, seq);
     }
 
     // Renderizado
@@ -2668,6 +2645,10 @@
       checkThaiVoice();
       if ('speechSynthesis' in window) {
         window.speechSynthesis.onvoiceschanged = checkThaiVoice;
+        document.addEventListener('pointerdown', () => {
+          unlockWebAudio();
+          checkThaiVoice();
+        }, { once: true });
       }
 
       document.getElementById('thaiFontSelect').addEventListener('change', e => setThaiFont(e.target.value, true));

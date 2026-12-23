@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSL Thai Flashcards — Vocabulario Tailandés–Español (Anki SRS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            thai: ['var(--thai-font, "Sarabun")', '"Noto Sans Thai"', 'Thonburi', 'Tahoma', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --thai-font: "Sarabun", "Noto Sans Thai", "Thonburi", "Tahoma", sans-serif;
+    }
+    .font-thai {
+      font-family: var(--thai-font);
+    }
+    /* Transición simple sin 3D (sin perspective, rotateY ni backface-visibility) */
+    .card-face-transition {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .card-face-hidden {
+      opacity: 0;
+      transform: translateY(6px) scale(0.99);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+    .card-face-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden opacity-0 translate-y-3 transition-all duration-200">
+    <div id="toastText" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-900 dark:bg-amber-500 text-white dark:text-slate-950 flex items-center justify-center font-thai font-bold text-xl shrink-0">
+          ไ
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base sm:text-lg truncate">TSL Thai Flashcards</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Chiang Mai • <span id="totalCardsCount">0</span> tarjetas • <span id="voiceStatus" class="font-medium">Verificando voz th-TH...</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <span class="hidden sm:inline text-slate-500 dark:text-slate-400">Fuente tai:</span>
+          <select id="thaiFontSelect" class="bg-transparent font-semibold text-indigo-900 dark:text-amber-300 focus:outline-none cursor-pointer">
+            <option value="Sarabun" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Sarabun (Clásica / Legible)</option>
+            <option value="Noto Serif Thai" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Noto Serif Thai (Editorial con remates)</option>
+          </select>
+        </label>
+
+        <button id="openIoModalBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition">
+          Importar / Exportar
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition" title="Cambiar tema">
+          <span class="dark:hidden">🌙</span>
+          <span class="hidden dark:inline">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+
+    <!-- 3 Blocks -->
+    <section id="blocksGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></section>
+
+    <!-- Desglose real de auditoría -->
+    <section id="breakdownPanel" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-sm">Auditoría de vocabulario (3 PDFs)</h2>
+          <span id="auditGrandTotal" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-900 text-white dark:bg-amber-500 dark:text-slate-950">0 tarjetas</span>
+        </div>
+        <button id="toggleBreakdownBtn" type="button" class="text-xs font-semibold text-indigo-700 dark:text-amber-300 hover:underline">
+          Ver desglose por tema
+        </button>
+      </div>
+      <div id="breakdownGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-3 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs"></div>
+    </section>
+
+    <!-- Global Progress -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex-1">
+        <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+          <span class="text-slate-600 dark:text-slate-400">Progreso global (Dominadas / Maduras ≥ 7d)</span>
+          <span id="globalProgressLabel" class="font-bold text-indigo-900 dark:text-amber-400">0 / 0 (0%)</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div id="globalProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <button id="resetProgressBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0">
+        Reiniciar SRS
+      </button>
+    </section>
+
+    <!-- Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Sidebar Topics -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="font-bold text-sm">Temas del bloque</h2>
+          <span id="topicsCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-amber-300 font-semibold">0</span>
+        </div>
+        <div class="p-2.5 border-b border-slate-100 dark:border-slate-800">
+          <input id="searchInput" type="search" placeholder="Buscar tailandés, romanización, español..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-amber-500" />
+        </div>
+        <div id="topicsList" class="max-h-72 lg:max-h-[34rem] overflow-y-auto p-2 flex flex-col gap-1"></div>
+      </aside>
+
+      <!-- Study / Table Area -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+        <!-- Toolbar -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Direction -->
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button type="button" data-dir="th-es" class="dir-btn px-3 py-1.5 rounded-lg text-xs font-semibold">TH → ES</button>
+            <button type="button" data-dir="es-th" class="dir-btn px-3 py-1.5 rounded-lg text-xs font-semibold">ES → TH</button>
+            <button type="button" data-dir="mix" class="dir-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Mix</button>
+          </div>
+
+          <!-- Filter -->
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button type="button" data-filter="all" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium">Todas</button>
+            <button type="button" data-filter="pending" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium">Pendientes</button>
+            <button type="button" data-filter="mastered" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium">Dominadas</button>
+          </div>
+
+          <!-- Options -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
+              <input id="toggleRomCheckbox" type="checkbox" checked class="accent-indigo-700 dark:accent-amber-500 rounded" />
+              <span>Romanización (pregunta)</span>
+            </label>
+
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
+              <input id="toggleSplitCheckbox" type="checkbox" checked class="accent-indigo-700 dark:accent-amber-500 rounded" />
+              <span>Dividir variantes (/)</span>
+            </label>
+
+            <button type="button" id="viewSwitchBtn" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-800 dark:text-amber-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/70 transition">
+              Vista Tabla
+            </button>
+          </div>
+        </div>
+
+        <!-- Study View -->
+        <div id="studyView" class="flex flex-col gap-4">
+          <div class="flex items-center justify-between px-1 gap-2 flex-wrap">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="activeTopicTitle" class="font-bold text-lg truncate">Tema</h3>
+                <span id="dueBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">0 para hoy</span>
+              </div>
+              <p id="activeTopicStats" class="text-xs text-slate-500 dark:text-slate-400">0 tarjetas</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="cardCounter" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold">0 / 0</span>
+              <button type="button" id="shuffleBtn" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">
+                Barajar
+              </button>
+            </div>
+          </div>
+
+          <!-- Simple Reveal Flashcard (sin giro 3D) -->
+          <div id="cardStage" class="w-full relative min-h-[350px]">
+            <div id="cardBox" class="relative w-full min-h-[350px] cursor-pointer select-none">
+              <!-- Front -->
+              <div id="cardFront" class="card-face-transition card-face-visible min-h-[350px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-9 flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between gap-2 flex-wrap">
+                  <span id="frontBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-800 dark:text-amber-300">Tailandés</span>
+                  <div class="flex items-center gap-2">
+                    <span id="cardDueLabel" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                    <span id="cardStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Nueva</span>
+                  </div>
+                </div>
+
+                <div class="my-auto text-center w-full flex flex-col items-center gap-3 py-4">
+                  <div id="frontMain" class="font-thai text-4xl sm:text-6xl font-bold break-words max-w-full"></div>
+                  <div id="frontRom" class="text-lg sm:text-xl font-medium text-amber-600 dark:text-amber-400"></div>
+                  <div id="frontAudioControls" class="flex items-center gap-2 mt-2">
+                    <button type="button" data-rate="0.9" class="audio-btn px-4 py-2 rounded-full bg-indigo-900 hover:bg-indigo-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold shadow transition">
+                      🔊 0.9x (R)
+                    </button>
+                    <button type="button" data-rate="0.6" class="audio-btn px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition">
+                      🐢 0.6x
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-xs text-slate-400 dark:text-slate-500">
+                  Haz clic o pulsa <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Espacio</kbd> para mostrar la respuesta
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div id="cardBack" class="card-face-transition card-face-hidden min-h-[350px] bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-3xl border border-indigo-800 shadow-sm p-6 sm:p-9 flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between gap-2">
+                  <span id="backBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-amber-300">Español</span>
+                  <span id="backTopicLabel" class="text-xs text-indigo-200 truncate max-w-[240px]"></span>
+                </div>
+
+                <div class="my-auto text-center w-full flex flex-col items-center gap-3 py-4">
+                  <div id="backMain" class="text-3xl sm:text-5xl font-bold break-words max-w-full"></div>
+                  <div id="backRom" class="text-lg sm:text-xl font-medium text-amber-300"></div>
+                  <div id="backAudioControls" class="hidden items-center gap-2 mt-2">
+                    <button type="button" data-rate="0.9" class="audio-btn px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-semibold shadow transition">
+                      🔊 0.9x (R)
+                    </button>
+                    <button type="button" data-rate="0.6" class="audio-btn px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold transition">
+                      🐢 0.6x
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-xs text-indigo-200/80">
+                  Elige cuándo volver a verla: 1 Repasar • 2 Difícil • 3 Bien • 4 Muy fácil
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty Filter State -->
+          <div id="emptyState" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+            <p class="font-bold text-base mb-1">No hay tarjetas con este filtro</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Prueba con "Todas" o limpia la búsqueda.</p>
+            <button type="button" id="showAllBtn" class="px-4 py-2 rounded-xl bg-indigo-900 dark:bg-amber-500 text-white dark:text-slate-950 text-sm font-semibold">
+              Mostrar todas
+            </button>
+          </div>
+
+          <!-- Session Completed State -->
+          <div id="completedState" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-emerald-200 dark:border-emerald-900/60 shadow-sm p-8 sm:p-10 text-center flex flex-col items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-2xl font-bold">
+              ✓
+            </div>
+            <div class="space-y-1 max-w-md">
+              <h3 class="font-bold text-xl sm:text-2xl">¡Lista completada!</h3>
+              <p id="completedSummary" class="text-sm text-slate-600 dark:text-slate-300">
+                Repasaste 0 palabras en esta sesión.
+              </p>
+              <p id="completedNextDue" class="text-xs font-medium text-amber-700 dark:text-amber-300 pt-1"></p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <button type="button" id="restartQueueBtn" class="px-4 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-sm font-semibold transition">
+                Empezar lista / Repasar pendientes
+              </button>
+              <button type="button" id="freeReviewBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
+                Repaso libre (forzar todas)
+              </button>
+              <button type="button" id="openTableFromCompletedBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition">
+                Ver tabla
+              </button>
+            </div>
+          </div>
+
+          <!-- Anki 4-Rating Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" data-rating="again" class="rate-btn py-3 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 transition flex flex-col items-center justify-center gap-0.5">
+              <span class="text-xs font-bold">Repasar (1)</span>
+              <span id="previewAgain" class="text-[11px] opacity-80 font-mono">1 min</span>
+            </button>
+            <button type="button" data-rating="hard" class="rate-btn py-3 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 transition flex flex-col items-center justify-center gap-0.5">
+              <span class="text-xs font-bold">Difícil (2)</span>
+              <span id="previewHard" class="text-[11px] opacity-80 font-mono">12 h</span>
+            </button>
+            <button type="button" data-rating="good" class="rate-btn py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white transition flex flex-col items-center justify-center gap-0.5 shadow-sm">
+              <span class="text-xs font-bold">Bien (3)</span>
+              <span id="previewGood" class="text-[11px] text-emerald-100 font-mono">1 d</span>
+            </button>
+            <button type="button" data-rating="easy" class="rate-btn py-3 px-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white transition flex flex-col items-center justify-center gap-0.5 shadow-sm">
+              <span class="text-xs font-bold">Muy fácil (4)</span>
+              <span id="previewEasy" class="text-[11px] text-sky-100 font-mono">4 d</span>
+            </button>
+          </div>
+
+          <!-- Navigation -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="prevBtn" class="py-2.5 px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition">
+              ← Anterior
+            </button>
+            <button type="button" id="nextBtn" class="py-2.5 px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+
+        <!-- Table View -->
+        <div id="tableView" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h3 id="tableTopicTitle" class="font-bold text-base">Tabla de vocabulario</h3>
+            <span id="tableCountLabel" class="text-xs text-slate-500 dark:text-slate-400">0 entradas</span>
+          </div>
+          <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="sticky top-0 bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="py-3 px-4">Tailandés</th>
+                  <th class="py-3 px-4">Romanización</th>
+                  <th class="py-3 px-4">Español</th>
+                  <th class="py-3 px-4 text-center">Audio</th>
+                  <th class="py-3 px-4 text-center">Estado / Próximo</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Import / Export Modal -->
+  <div id="ioModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Importar / Exportar Vocabulario y SRS</h3>
+        <button type="button" id="closeIoModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          Añadir líneas al tema actual (<span class="font-thai">tailandés | romanización | español</span>):
+        </label>
+        <textarea id="linesTextarea" rows="4" placeholder="สวัสดี | sà-wàt-dii | Hola&#10;ขอบคุณ | khòop-khun | Gracias" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-thai focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="flex justify-end">
+          <button type="button" id="addLinesBtn" class="px-4 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold">
+            Añadir líneas al tema
+          </button>
+        </div>
+      </div>
+
+      <hr class="border-slate-200 dark:border-slate-800" />
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">JSON (SRS + tarjetas personalizadas)</label>
+          <div class="flex items-center gap-2">
+            <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">Exportar JSON</button>
+            <button type="button" id="importJsonBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Importar JSON</button>
+          </div>
+        </div>
+        <textarea id="jsonTextarea" rows="5" placeholder='{"srs":{},"customCards":{}}' class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-4 text-center text-xs text-slate-500 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70">
+    Atajos: <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">Espacio</kbd> Mostrar • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">←/→</kbd> Navegar • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">1</kbd> Repasar • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">2</kbd> Difícil • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">3</kbd> Bien • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">4</kbd> Muy fácil • <kbd class="px-1 rounded bg-slate-100 dark:bg-slate-800">R</kbd> Audio
+  </footer>
+
+  <script>
+    // Parser robusto de líneas "tailandés | romanización | español"
+    function parseVocab(raw) {
+      return raw
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean)
+        .map(line => {
+          const parts = line.split('|').map(s => s.trim());
+          return [parts[0] || '', parts[1] || '', parts[2] || ''];
+        })
+        .filter(item => item[0] && item[2]);
+    }
+
+    // Expande entradas con "/" en tarjetas individuales cuando el usuario activa la opción
+    function expandSlashEntries(cards, splitEnabled = true) {
+      if (!splitEnabled) return cards.slice();
+      const out = [];
+      for (const [th, rom, es] of cards) {
+        out.push([th, rom, es]);
+        if (th.includes('/') && !th.includes('(')) {
+          const thParts = th.split('/').map(s => s.trim()).filter(Boolean);
+          const romParts = rom.split('/').map(s => s.trim()).filter(Boolean);
+          if (thParts.length > 1) {
+            thParts.forEach((tPart, idx) => {
+              const rPart = romParts[idx] || romParts[0] || rom;
+              out.push([tPart, rPart, `${es} (variante)`]);
+            });
+          }
+        }
+      }
+      return out;
+    }
+
+    const BLOCKS = [
+      {
+        id: 'b1',
+        title: 'Bloque 1: TSL Books 1–3',
+        subtitle: 'Speaking & Listening — Lista Maestra (20 temas)',
+        topics: [
+          { id: 'b1-1', name: '1. Comida y cocina', cards: parseVocab(`
+ข้าว | khâaw | Arroz
+กับข้าว | gàp-khâaw | Comida / Plato para acompañar el arroz
+อาหาร | aa-hăan | Comida
+แกง | gɛɛng | Curry
+ไข่ | khài | Huevo
+เต้าหู้ | dtâw-hûu | Tofu
+เนื้อ | núea | Carne / Carne de res
+หมู | mŭu | Cerdo
+ไก่ | gài | Pollo
+ปลา | bplaa | Pescado
+(อาหาร)ทะเล | (aa-hăan) thá-lee | Marisco / Comida del mar
+กุ้ง | gûng | Camarón / Gamba
+ปลาหมึก | bplaa-mùek | Calamar
+ปู | bpuu | Cangrejo
+หอย | hɔɔy | Molusco / Concha / Almeja
+แกงจืด | gɛɛng-jùuet | Sopa suave / Caldo ligero
+ต้มยำ | dtôm-yam | Sopa picante y agria (tom yum)
+ยำ | yam | Ensalada picante y agria
+ก๋วยเตี๋ยว | gŭay-dtǐaw | Fideos
+ผัดไทย | phàt-thai | Pad Thai
+ผัดผัก | phàt-phàk | Verduras salteadas
+ไข่เจียว | khài-jiaw | Tortilla tailandesa
+ส้มตำ | sôm-dtam | Ensalada de papaya verde
+แกงเขียวหวาน | gɛɛng-khǐaw-wăan | Curry verde
+แกงเผ็ด | gɛɛng-phèt | Curry rojo
+ข้าวเหนียวมะม่วง | khâaw-nǐaw má-mûang | Arroz glutinoso con mango
+ข้าวเหนียว | khâaw-nǐaw | Arroz glutinoso
+ไข่ดาว | khài-daaw | Huevo frito
+ข้าวผัด | khâaw-phàt | Arroz frito
+ข้าวต้ม | khâaw-dtôm | Sopa de arroz
+โจ๊ก | jóok | Congee / Gachas de arroz
+ข้าวเปล่า | khâaw-bplàaw | Arroz blanco / Solo
+ผัดซีอิ๊ว | phàt-sii-íw | Fideos salteados con salsa de soja oscura
+พริกป่น | phrík-bpòn | Chile en polvo
+เครื่องปรุง | khrûeang-bprung | Condimentos / Aliños
+น้ำตาล | náam-dtaan | Azúcar
+น้ำปลา | náam-bplaa | Salsa de pescado
+พริกน้ำส้ม | phrík-náam-sôm | Chiles en vinagre
+ปลาร้า | bplaa-ráa | Pescado fermentado
+ผงชูรส | phǒng-chuu-rót | Glutamato monosódico (MSG)
+ขนมปัง | khà-nǒm-bpang | Pan
+ขนมปังปิ้ง | khà-nǒm-bpang bpîng | Pan tostado
+`) },
+          { id: 'b1-2', name: '2. Frutas y verduras', cards: parseVocab(`
+ผัก | phàk | Verduras
+พริก | phrík | Chile / Guindilla
+ผักชี | phàk-chii | Cilantro
+ผลไม้ | phǒn-lá-máay | Frutas
+มะม่วง | má-mûang | Mango
+มะพร้าว | má-phráaw | Coco
+แตงโม | dtaaeng-moo | Sandía
+กล้วย | glûay | Plátano / Banana
+มะละกอ | má-lá-gɔɔ | Papaya
+สับปะรด | sàp-bpà-rót | Piña
+ลำไย | lam-yai | Longan
+สตรอเบอรี่ | sà-dtroo-bəə-rîi | Fresa
+ทุเรียน | thú-rian | Durian
+ส้ม | sôm | Naranja
+มังคุด | mang-khút | Mangostán
+ฝรั่ง | fà-ràng | Guayaba
+เงาะ | ngɔ́ | Rambután
+องุ่น | à-ngùn | Uvas
+เสาวรส | săw-wá-rót | Maracuyá
+เชอร์รี่ | chəə-rîi | Cereza
+ลิ้นจี่ | lín-jìi | Lichi
+แก้วมังกร | gɛ̂ɛw-mang-gɔɔn | Fruta del dragón / Pitahaya
+ขนุน | khà-nǔn | Yaca / Jackfruit
+`) },
+          { id: 'b1-3', name: '3. Bebidas', cards: parseVocab(`
+น้ำ | náam | Agua
+น้ำเปล่า | náam-bplàaw | Agua natural
+น้ำแข็ง | náam-khěng | Hielo
+กาแฟ | gaa-fɛɛ | Café
+กาแฟดำ | gaa-fɛɛ dam | Café negro
+ชา | chaa | Té
+นม | nom | Leche
+โซดา | soo-daa | Soda / Agua con gas
+น้ำผลไม้ | náam phǒn-lá-máay | Zumo / Jugo de frutas
+น้ำผลไม้ปั่น | náam phǒn-lá-máay bpàn | Batido / Smoothie
+น้ำอัดลม | náam àt-lom | Refresco
+เบียร์ | bia | Cerveza
+เหล้า | lâw | Licor / Alcohol
+ไวน์ | waay | Vino
+น้ำส้ม | náam sôm | Zumo de naranja
+น้ำมะนาว | náam má-naaw | Zumo de lima
+น้ำสับปะรด | náam sàp-bpà-rót | Zumo de piña
+น้ำมะพร้าว | náam má-phráaw | Agua de coco
+น้ำแตงโม | náam dtaaeng-moo | Zumo de sandía
+น้ำองุ่น | náam à-ngùn | Zumo de uva
+น้ำเสาวรส | náam săw-wá-rót | Zumo de maracuyá
+น้ำผัก | náam phàk | Zumo de verduras
+`) },
+          { id: 'b1-4', name: '4. Lugares y geografía', cards: parseVocab(`
+โรงเรียน | roong-rian | Escuela / Colegio
+โรงแรม | roong-rɛɛm | Hotel
+โรงพยาบาล | roong-phá-yaa-baan | Hospital
+ร้านอาหาร | ráan aa-hăan | Restaurante
+ร้านกาแฟ | ráan gaa-fɛɛ | Cafetería
+สถานีรถไฟ | sà-thăa-nii rót-fai | Estación de tren
+สถานีขนส่ง | sà-thăa-nii khǒn-sòng | Estación de autobuses
+สถานีตำรวจ | sà-thăa-nii dtam-rùat | Comisaría de policía
+สนามบิน | sà-năam bin | Aeropuerto
+สวน | sŭan | Parque / Jardín
+ธนาคาร | thá-naa-khaan | Banco
+ตู้เอทีเอ็ม | dtûu ee-thii-em | Cajero automático (ATM)
+ตลาด | dtà-làat | Mercado
+ห้าง | hâang | Centro comercial
+ถนน | thà-nǒn | Calle / Carretera
+ซอย | sɔɔy | Calle secundaria / Callejón
+ตัวเมือง | dtua mueang | Centro urbano
+ชายหาด | chaay-hàat | Playa
+ทะเล | thá-lee | Mar
+วัด | wát | Templo
+โบสถ์ | bòot | Iglesia
+มหาวิทยาลัย | má-hăa-wít-thá-yaa-lai | Universidad
+ภูเขา | phuu-khăw | Montaña
+ดอย | dɔɔy | Montaña / Colina (norte)
+แม่น้ำ | mɛ̂ɛ-náam | Río
+ประเทศ | bprà-thêet | País
+รัฐ | rát | Estado
+จังหวัด | jang-wàt | Provincia
+เมือง | mueang | Ciudad / Pueblo
+ไปรษณีย์ | bprai-sà-nii | Correos
+สนามกีฬา | sà-năam gii-laa | Estadio
+`) },
+          { id: 'b1-5', name: '5. Espacios de la casa y habitaciones', cards: parseVocab(`
+บ้าน | bâan | Casa / Hogar
+ห้อง | hɔ̂ɔng | Habitación / Sala
+ห้องนอน | hɔ̂ɔng-nawn | Dormitorio
+ห้องครัว | hɔ̂ɔng-khrua | Cocina
+ห้องนั่งเล่น | hɔ̂ɔng-nâng-lên | Sala de estar
+ห้องน้ำ | hɔ̂ɔng-náam | Baño / Aseo
+ห้องทำงาน | hɔ̂ɔng tham-ngaan | Oficina / Despacho
+ห้องเรียน | hɔ̂ɔng-rian | Aula / Clase
+ห้องเก็บของ | hɔ̂ɔng gèp-khɔ̌ɔng | Trastero
+ชั้น | chán | Piso / Planta
+`) },
+          { id: 'b1-6', name: '6. Ropa y accesorios', cards: parseVocab(`
+เสื้อผ้า | sûea-phâa | Ropa
+เสื้อ | sûea | Camisa / Blusa
+เสื้อยืด | sûea-yûuet | Camiseta
+เสื้อกันหนาว | sûea gan-năaw | Suéter / Chaqueta
+กางเกง | gaang-geeng | Pantalones
+กระโปรง | grà-bproong | Falda
+รองเท้า | rɔɔng-tháaw | Zapatos / Calzado
+ถุงเท้า | thǔng-tháaw | Calcetines
+แว่นตา | wɛ̂ɛn-dtaa | Gafas
+หมวก | mùak | Sombrero / Gorra
+ชุดว่ายน้ำ | chút wâay-náam | Traje de baño
+ชุดนอน | chút nawn | Pijama
+ชุดออกกำลังกาย | chút òok-gam-lang-gaay | Ropa deportiva
+กระเป๋า | grà-bpăw | Bolso / Mochila / Maleta
+`) },
+          { id: 'b1-7', name: '7. Objetos, muebles, utensilios y transporte', cards: parseVocab(`
+นาฬิกา | naa-lí-gaa | Reloj
+หนังสือ | năng-sŭue | Libro
+สมุด | sà-mùt | Cuaderno / Libreta
+ตะเกียบ | dtà-giap | Palillos
+ช้อนส้อม | chɔ́ɔn-sɔ̂ɔm | Cuchara y tenedor
+จานเปล่า | jaan bplàaw | Plato vacío / Limpio
+มีด | mîit | Cuchillo
+เมนูอาหาร | mee-nuu aa-hăan | Menú / Carta
+แก้ว | gɛ̂ɛw | Vaso / Copa
+ถ้วย | thûay | Taza / Cuenco
+ชาม | chaam | Cuenco / Bol
+กล่อง | glɔ̀ɔng | Caja / Cartón
+ถุง | thǔng | Bolsa
+ชั้นวางของ | chán-waang-khɔ̌ɔng | Estantería
+ตู้ | dtûu | Armario / Alacena
+ตู้เสื้อผ้า | dtûu sûea-phâa | Armario ropero
+ตู้เย็น | dtûu-yen | Nevera / Refrigerador
+เตียง | dtiang | Cama
+โต๊ะ | dtó | Mesa / Escritorio
+เคาท์เตอร์ | kháw-dtəə | Mostrador / Barra
+เก้าอี้ | gâw-îi | Silla
+โซฟา | soo-faa | Sofá
+อ่างล้างหน้า | àang-láang-nâa | Lavabo
+แปรงสีฟัน | bprɛɛng-sǐi-fan | Cepillo de dientes
+รถยนต์ | rót-yon | Automóvil / Coche
+จักรยาน | jàk-grà-yaan | Bicicleta
+มอเตอร์ไซค์ | mɔɔ-dtəə-sai | Motocicleta / Moto
+เปียโน | bpia-noo | Piano
+ทีวี | thii-wii | Televisión / TV
+`) },
+          { id: 'b1-8', name: '8. Familia, personas y animales', cards: parseVocab(`
+ครอบครัว | khrɔ̂ɔp-khrua | Familia
+พ่อ | phɔ̂ɔ | Padre / Papá
+แม่ | mɛ̂ɛ | Madre / Mamá
+พ่อแม่ | phɔ̂ɔ-mɛ̂ɛ | Padres
+พี่ | phîi | Hermano/a mayor
+น้อง | nɔ́ɔng | Hermano/a menor
+พี่น้อง | phîi-nɔ́ɔng | Hermanos
+พี่สาว | phîi-săaw | Hermana mayor
+น้องสาว | nɔ́ɔng-săaw | Hermana menor
+พี่ชาย | phîi-chaay | Hermano mayor
+น้องชาย | nɔ́ɔng-chaay | Hermano menor
+ลูก | lûuk | Hijo/a
+ลูกสาว | lûuk-săaw | Hija
+ลูกชาย | lûuk-chaay | Hijo
+หลานสาว | lăan-săaw | Sobrina / Nieta
+หลานชาย | lăan-chaay | Sobrino / Nieto
+ปู่ | bpùu | Abuelo paterno
+ตา | dtaa | Abuelo materno
+ย่า | yâa | Abuela paterna
+ยาย | yaay | Abuela materna
+ลุง | lung | Tío mayor
+ป้า | bpâa | Tía mayor
+น้า | náa | Tío/a menor (madre)
+อา | aa | Tío/a menor (padre)
+สามี | săa-mii | Esposo / Marido
+ภรรยา | phan-rá-yaa | Esposa / Mujer
+แฟน | fɛɛn | Novio/a / Pareja
+ญาติ | yâat | Pariente / Familiar
+เพื่อน | phûean | Amigo/a
+เด็ก | dèk | Niño/a
+ผู้หญิง | phûu-yǐng | Mujer
+หมา | măa | Perro
+แมว | mɛɛw | Gato
+ม้า | máa | Caballo
+`) },
+          { id: 'b1-9', name: '9. Profesiones y ocupaciones', cards: parseVocab(`
+งาน | ngaan | Trabajo / Empleo
+นักเรียน | nák-rian | Estudiante
+นักธุรกิจ | nák thú-rá-gìt | Empresario/a
+นักดนตรี | nák don-dtrii | Músico/a
+นักเขียน | nák-khǐan | Escritor/a
+ครู | khruu | Profesor/a
+หมอ | mɔ̌ɔ | Médico/a
+หมอฟัน | mɔ̌ɔ-fan | Dentista
+พยาบาล | phá-yaa-baan | Enfermero/a
+ตำรวจ | dtam-rùat | Policía
+ทหาร | thá-hăan | Soldado / Militar
+วิศวกร | wít-sà-wá-gɔɔn | Ingeniero/a
+เภสัชกร | phee-sàt-chà-gɔɔn | Farmacéutico/a
+พ่อค้า | phɔ̂ɔ-kháa | Vendedor
+แม่ค้า | mɛ̂ɛ-kháa | Vendedora
+พนักงาน | phá-nák-ngaan | Empleado/a
+ฟรีแลนซ์ | frii-lɛ́ɛn | Freelancer
+แม่บ้าน | mɛ̂ɛ bâan | Ama de casa
+ยาม | yaam | Guardia de seguridad
+ช่าง | châang | Técnico/a / Artesano
+ช่างตัดผม | châang-dtàt-phǒm | Peluquero/a
+`) },
+          { id: 'b1-10', name: '10. Partes del cuerpo y rasgos físicos', cards: parseVocab(`
+ปาก | bpàak | Boca
+ผิว | phǐw | Piel
+ผม | phǒm | Cabello / Pelo
+จมูก | jà-mùuk | Nariz
+คิ้ว | khíw | Ceja
+หน้า | nâa | Cara / Rostro
+หน้าตา | nâa-dtaa | Aspecto facial
+รูปร่าง | rûup-râang | Figura / Complexión
+ส่วนสูง | sùan-sŭung | Estatura / Altura
+น้ำหนัก | náam-nàk | Peso
+`) },
+          { id: 'b1-11', name: '11. Tiempo, días, meses, estaciones y clima', cards: parseVocab(`
+เวลา | wee-laa | Tiempo
+โมง | moong | Hora (06:00-18:59)
+ทุ่ม | thûm | Hora nocturna (19:00-23:59)
+ตี | dtii | Hora de madrugada (01:00-05:59)
+ชั่วโมง | chûa-moong | Hora (duración)
+นาที | naa-thii | Minuto
+วินาที | wí-naa-thii | Segundo
+ตอนเช้า | dtɔɔn cháaw | Por la mañana
+ตอนสาย | dtɔɔn săay | A media mañana
+ตอนเที่ยง | dtɔɔn thîang | Al mediodía
+ตอนบ่าย | dtɔɔn bàay | Por la tarde
+ตอนเย็น | dtɔɔn yen | Al atardecer
+ตอนค่ำ | dtɔɔn khâm | Al anochecer
+ตอนกลางวัน | dtɔɔn glaang-wan | Durante el día
+ตอนกลางคืน | dtɔɔn glaang-khuuen | Durante la noche
+เที่ยงคืน | thîang-khuuen | Medianoche
+เที่ยงวัน | thîang-wan | Mediodía
+วัน | wan | Día
+วันจันทร์ | wan-jan | Lunes
+วันอังคาร | wan ang-khaan | Martes
+วันพุธ | wan-phút | Miércoles
+วันพฤหัสบดี | wan phá-rú-hàt | Jueves
+วันศุกร์ | wan-sùk | Viernes
+วันเสาร์ | wan-săw | Sábado
+วันอาทิตย์ | wan aa-thít | Domingo
+วันเสาร์อาทิตย์ | wan-săw aa-thít | Fin de semana
+วันที่ | wan-thîi | Fecha
+วันนี้ | wan-níi | Hoy
+วันพรุ่งนี้ | wan phrûng-níi | Mañana
+เมื่อวานนี้ | mûea-waan-níi | Ayer
+วันมะรืนนี้ | wan má-ruuen-níi | Pasado mañana
+(เมื่อ)วานซืน | (mûea)-waan-suuen | Anteayer
+วันหยุด | wan-yùt | Día libre / Festivo
+วันหยุดยาว | wan-yùt yaaw | Vacaciones largas
+วันเกิด | wan-gə̀ət | Cumpleaños
+วันธรรมดา | wan tham-má-daa | Días laborables
+อาทิตย์ | aa-thít | Semana
+เดือน | duean | Mes
+มกราคม | má-gà-raa-khom | Enero
+กุมภาพันธ์ | gum-phaa-phan | Febrero
+มีนาคม | mii-naa-khom | Marzo
+เมษายน | mee-săa-yon | Abril
+พฤษภาคม | phrút-sà-phaa-khom | Mayo
+มิถุนายน | mí-thù-naa-yon | Junio
+กรกฎาคม | gà-rá-gà-daa-khom | Julio
+สิงหาคม | sǐng-hăa-khom | Agosto
+กันยายน | gan-yaa-yon | Septiembre
+ตุลาคม | dtù-laa-khom | Octubre
+พฤศจิกายน | phrút-sà-jì-gaa-yon | Noviembre
+ธันวาคม | than-waa-khom | Diciembre
+ปี | bpii | Año
+ปี ค.ศ. | bpii khɔɔ-sɔ̌ɔ | Año d. C.
+ปี พ.ศ. | bpii phɔɔ-sɔ̌ɔ | Año era budista
+ฤดู | rú-duu | Estación / Temporada
+ฤดูร้อน | rú-duu rɔ́ɔn | Verano
+ฤดูฝน | rú-duu fǒn | Época de lluvias
+ฤดูหนาว | rú-duu năaw | Invierno
+ฤดูใบไม้ผลิ | rú-duu bai-máay phlì | Primavera
+ฤดูใบไม้ร่วง | rú-duu bai-máay rûang | Otoño
+หิมะ | hì-má | Nieve
+ฝน | fǒn | Lluvia
+พายุ | phaa-yú | Tormenta
+ลม | lom | Viento
+เมฆ | mêek | Nube
+แดด | dɛ̀ɛt | Sol / Luz solar
+อากาศ | aa-gàat | Clima / Aire
+`) },
+          { id: 'b1-12', name: '12. Colores, sabores, precios y unidades de medida', cards: parseVocab(`
+สี | sǐi | Color
+สีขาว | sǐi khăaw | Blanco
+สีดำ | sǐi dam | Negro
+สีแดง | sǐi dɛɛng | Rojo
+สีเหลือง | sǐi lŭeang | Amarillo
+สีเขียว | sǐi khǐaw | Verde
+สีน้ำเงิน | sǐi náam-ngəən | Azul oscuro
+สีฟ้า | sǐi fáa | Azul celeste
+สีส้ม | sǐi sôm | Naranja
+สีเทา | sǐi thaw | Gris
+สีชมพู | sǐi chom-phuu | Rosa
+สีม่วง | sǐi mûang | Morado
+สีน้ำตาล | sǐi náam-dtaan | Marrón / Café
+รสชาติ | rót-châat | Sabor
+ราคา | raa-khaa | Precio
+บาท | bàat | Baht
+เซนติเมตร | sen-dti-méet | Centímetro
+กิโลกรัม | gì-loo-gram | Kilogramo
+`) },
+          { id: 'b1-13', name: '13. Verbos y construcciones verbales', cards: parseVocab(`
+รอ | rɔɔ | Esperar
+รอสักครู่ | rɔɔ sàk-khrûu | Esperar un momento (formal)
+รอแป๊ปนึง | rɔɔ bpɛ́p-nueng | Esperar un momento (coloquial)
+เกิด | gə̀ət | Nacer
+เป็น | bpen | Ser / Estar
+แต่งงาน | dtɛ̀ɛng-ngaan | Casarse
+หย่า | yàa | Divorciarse
+เลิก | lə̂ək | Terminar / Romper
+ทำงาน | tham-ngaan | Trabajar
+ต้ม | dtôm | Hervir
+ผัด | phàt | Saltear
+ทอด | thɔ̂ɔt | Freír
+นึ่ง | nûeng | Cocer al vapor
+ปิ้ง | bpîng | Asar / Tostar
+ย่าง | yâang | Asar a la brasa
+อบ | òp | Hornear
+กิน | gin | Comer
+ดื่ม | dùuem | Beber
+สั่ง | sàng | Pedir / Ordenar
+ขอ | khɔ̌ɔ | Pedir / Solicitar
+เอา | aw | Tomar / Querer
+ใส่ | sài | Poner / Vestir
+รับ | ráp | Recibir / Aceptar
+ทอน | thɔɔn | Dar el cambio
+ลด | lót | Rebajar / Descontar
+กินข้าว | gin khâaw | Comer
+ดู | duu | Ver / Mirar
+ฟัง | fang | Escuchar
+ตื่น | dtùuen | Despertarse
+นอน | nawn | Dormir
+เดิน | dəən | Caminar
+พูด | phûut | Hablar / Decir
+เรียน | rian | Estudiar / Aprender
+เขียน | khǐan | Escribir
+อ่าน | àan | Leer
+อาบน้ำ | àap-náam | Ducharse
+เล่น | lên | Jugar / Tocar
+ออกกำลังกาย | òok-gam-lang-gaay | Hacer ejercicio
+ไป | bpai | Ir
+มา | maa | Venir
+ทำ | tham | Hacer
+ทำการบ้าน | tham gaan-bâan | Hacer los deberes
+ทำงานบ้าน | tham ngaan-bâan | Tareas del hogar
+ทำอาหาร | tham aa-hăan | Cocinar
+ขับรถ | khàp rót | Conducir coche
+ขี่มอเตอร์ไซค์ | khìi mɔɔ-dtəə-sai | Ir en moto
+ขี่จักรยาน | khìi jàk-grà-yaan | Ir en bicicleta
+คุยกับเพื่อน | khuy gàp phûean | Charlar con amigos
+เรียนภาษาไทย | rian phaa-săa thai | Estudiar tailandés
+กลับบ้าน | glàp bâan | Volver a casa
+ซื้อของ | súue-khɔ̌ɔng | Ir de compras
+ไปเที่ยว | bpai-thîaw | Viajar / Pasear
+ดูหนัง | duu năng | Ver una película
+ชอบ | chɔ̂ɔp | Gustar
+ได้ | dâay | Poder / Conseguir
+นั่ง | nâng | Sentarse
+ยืน | yuuen | Estar de pie
+วิ่ง | wîng | Correr
+ว่ายน้ำ | wâay-náam | Nadar
+ซักผ้า | sák-phâa | Lavar la ropa
+ล้างจาน | láang jaan | Lavar los platos
+พักผ่อน | phák-phɔ̀ɔn | Descansar
+เดินเล่น | dəən-lên | Pasear
+ฟังเพลง | fang phleeng | Escuchar música
+ร้องเพลง | rɔ́ɔng phleeng | Cantar
+มี | mii | Tener / Haber
+อยู่ | yùu | Estar / Vivir
+`) },
+          { id: 'b1-14', name: '14. Adjetivos', cards: parseVocab(`
+นาน | naan | Largo (tiempo)
+เช้า | cháaw | Temprano
+สาย | săay | Tarde (hora)
+เผ็ด | phèt | Picante
+หวาน | wăan | Dulce
+เปรี้ยว | bprîaw | Agrio / Ácido
+เค็ม | khem | Salado
+ขม | khǒm | Amargo
+จืด | jùuet | Insípido / Suave
+สุก | sùk | Maduro / Cocido
+ดิบ | dìp | Crudo
+สด | sòt | Fresco
+แห้ง | hɛ̂ɛng | Seco
+เล็ก | lék | Pequeño
+เน่า | nâw | Podrido
+เสีย | sǐa | Estropeado / Perdido
+อ่อน | ɔ̀ɔn | Claro / Suave
+เข้ม | khêm | Oscuro / Intenso
+ใหญ่ | yài | Grande
+สั้น | sân | Corto
+ยาว | yaaw | Largo
+เตี้ย | dtîa | Bajo
+สูง | sŭung | Alto
+ดี | dii | Bueno
+แย่ | yɛ̂ɛ | Malo / Terrible
+ร้อน | rɔ́ɔn | Caliente
+เย็น | yen | Frío / Fresco
+หนาว | năaw | Frío (clima)
+ถูก | thùuk | Barato / Correcto
+แพง | phɛɛng | Caro
+ช้า | cháa | Lento
+เร็ว | rew | Rápido
+สวย | sŭay | Bonito / Hermoso
+หล่อ | lɔ̀ɔ | Guapo
+อร่อย | à-rɔ̀ɔy | Delicioso
+สนุก | sà-nùk | Divertido
+หิว | hǐw | Hambriento
+อิ่ม | ìm | Lleno / Saciado
+อ้วน | ûan | Gordo
+ผอม | phɔ̌ɔm | Delgado
+เหนื่อย | nùeay | Cansado
+ง่วง | ngûang | Somnoliento
+ยาก | yâak | Difícil
+ง่าย | ngâay | Fácil
+สะอาด | sà-àat | Limpio
+สกปรก | sòk-gà-bpròk | Sucio
+รวย | ruay | Rico
+จน | jon | Pobre
+ใหม่ | mài | Nuevo
+เก่า | gàw | Viejo (objetos)
+แก่ | gɛ̀ɛ | Viejo / Mayor (personas)
+ใจดี | jai-dii | Amable
+ใจร้อน | jai-rɔ́ɔn | Impaciente
+น่ารัก | nâa-rák | Tierno / Encantador
+สุภาพ | sù-phâap | Cortés / Educado
+เก่ง | gèng | Hábil
+โสด | sòot | Soltero
+`) },
+          { id: 'b1-15', name: '15. Adverbios, partículas y expresiones de tiempo o frecuencia', cards: parseVocab(`
+ประมาณ | bprà-maan | Aproximadamente
+ตรง | dtrong | En punto / Justo
+ครึ่ง | khrûeng | Medio / Y media
+ตอนนี้ | dtɔɔn-níi | Ahora
+เดี๋ยวนี้ | dǐaw-níi | Enseguida
+ทุก | thúk | Cada / Todo
+ทั้ง | tháng | Todo / Durante todo
+ปกติ | bpòk-gà-dtì | Normalmente
+เคย | khəəy | Alguna vez
+บ่อย | bɔ̀ɔy | A menudo
+หน่อย | nɔ̀ɔy | Un poco
+นิดหน่อย | nít-nɔ̀ɔy | Un poquito
+น้อย | nɔ́ɔy | Poco
+มาก | mâak | Mucho / Muy
+เยอะ | yə́ | Mucho / Bastante
+หลาย | lăay | Varios
+ก็ | gɔ̂ɔ | Pues / También
+เฉยๆ | chə̌əy-chə̌əy | Así así
+งั้นๆ | ngán-ngán | Regular
+แล้ว | lɛ́ɛw | Ya / Luego
+ยัง | yang | Todavía / Aún
+รึยัง | rú-yang | ¿Ya?
+หรือเปล่า | rŭue-bplàaw | ¿...o no?
+ไหม | măi / mái | ¿...?
+มั้ย | mái | ¿...? (coloquial)
+ไม่ | mâi | No
+บ้าง | bâang | Algunas cosas
+ที่สุด | thîi-sùt | El más / Lo máximo
+ครับ | khráp | Cortesía (hombre)
+ค่ะ | khà | Cortesía afirmativa (mujer)
+คะ | khá | Cortesía interrogativa (mujer)
+นะ | ná | Partícula suave
+`) },
+          { id: 'b1-16', name: '16. Preposiciones y locuciones de lugar/tiempo', cards: parseVocab(`
+ก่อน | gɔ̀ɔn | Antes (de)
+หลัง | lăng | Después / Detrás
+ตั้งแต่ | dtâng-dtɛ̀ɛ | Desde
+ถึง | thǔeng | Hasta
+ละ | lá | Por / Cada
+จาก | jàak | Desde / De
+บน | bon | Sobre / Encima
+ใต้ | dtâay | Debajo
+ใน | nai | En / Dentro
+ข้างหน้า | khâang-nâa | Delante
+ข้างหลัง | khâang-lăng | Detrás
+ข้างๆ | khâang-khâang | Al lado
+ข้างนอก | khâang-nɔ̂ɔk | Afuera
+ข้างใน | khâang-nai | Adentro
+ระหว่าง | rá-wàang | Entre
+ใกล้(กับ) | glâi(gàp) | Cerca (de)
+ไกล | glai | Lejos
+ที่ | thîi | En / Lugar / Que
+ติด(กับ) | dtìt(gàp) | Pegado a
+ตรงข้าม | dtrong-khâam | Enfrente de
+แถว | thɛ̌ɛw | Por los alrededores
+ที่นี่ | thîi-nîi | Aquí
+ที่นั่น | thîi-nân | Ahí / Allí
+ที่โน่น | thîi-nôon | Allá
+`) },
+          { id: 'b1-17', name: '17. Conectores y conjunciones', cards: parseVocab(`
+และ | lɛ́ | Y
+แต่ | dtɛ̀ɛ | Pero
+เพราะว่า | phrɔ́-wâa | Porque
+`) },
+          { id: 'b1-18', name: '18. Pronombres, demostrativos e interrogativos', cards: parseVocab(`
+ผม | phǒm | Yo (hombre)
+ฉัน | chăn | Yo (mujer)
+คุณ | khun | Tú / Usted
+เขา | khăw | Él / Ella
+พวกเรา | phûak-raw | Nosotros/as
+พวกเขา | phûak-khăw | Ellos/as
+ของผม | khɔ̌ɔng phǒm | Mío (hombre)
+ของฉัน | khɔ̌ɔng chăn | Mío (mujer)
+ของคุณ | khɔ̌ɔng khun | Tuyo / Suyo
+ของเขา | khɔ̌ɔng khăw | Suyo (él/ella)
+ของพวกเรา | khɔ̌ɔng phûak-raw | Nuestro
+ของพวกเขา | khɔ̌ɔng phûak-khăw | Suyo (ellos/ellas)
+ของ | khɔ̌ɔng | De
+นี่ | nîi | Esto / Aquí
+นั่น | nân | Eso / Ahí
+อันนี้ | an níi | Este (objeto)
+อันนั้น | an nán | Ese (objeto)
+อะไร | à-rai | Qué
+กี่ | gìi | Cuánto/s
+เท่าไหร่ | thâw-rài | Cuánto / Edad
+เมื่อไหร่ | mûea-rài | Cuándo
+ทำไม | tham-mai | Por qué
+ยังไง | yang-ngai | Cómo
+อย่างไร | yàang-rai | Cómo (formal)
+ที่ไหน | thîi-năi | Dónde
+ไหน | năi | Cuál
+ใคร | khrai | Quién
+`) },
+          { id: 'b1-19', name: '19. Clasificadores', cards: parseVocab(`
+คน | khon | Clasificador de personas
+ตัว | dtua | Clasificador de animales/prendas
+ใบ | bai | Clasificador de recipientes/hojas
+แผ่น | phɛ̀ɛn | Clasificador de objetos planos
+ลูก | lûuk | Clasificador de frutas redondas
+ผล | phǒn | Clasificador formal de frutas
+คัน | khan | Clasificador de vehículos
+เม็ด | mét | Clasificador de granos/pastillas
+ชิ้น | chín | Clasificador de trozos
+หลัง | lăng | Clasificador de casas
+เล่ม | lêm | Clasificador de libros/cuchillos
+เครื่อง | khrûeang | Clasificador de aparatos
+คู่ | khûu | Par
+อัน | an | Clasificador general
+แห่ง | hɛ̀ng | Clasificador de lugares
+ขวด | khùat | Botella
+กระป๋อง | grà-bpɔ̌ɔng | Lata
+`) },
+          { id: 'b1-20', name: '20. Saludos, cortesía y expresiones frecuentes', cards: parseVocab(`
+สวัสดี | sà-wàt-dii | Hola / Adiós
+ขอบคุณ | khɔ̀ɔp-khun | Gracias
+ไม่เป็นไร | mâi-bpen-rai | No importa / De nada
+ขอโทษ | khɔ̌ɔ-thôot | Perdón / Disculpa
+ยินดีที่ได้รู้จัก | yin-dii thîi dâay rúu-jàk | Encantado/a de conocerte
+สบายดี | sà-baay-dii | Estar bien
+เป็นยังไงบ้าง | bpen-yang-ngai-bâang | ¿Cómo estás?
+กินแล้ว | gin lɛ́ɛw | Ya he comido
+โอเค | oo-khee | Vale / De acuerdo
+ใช่ | châi | Sí
+เช็คบิล | chék-bin | Pedir la cuenta
+เก็บตัง | gèp dtang | Cobrar (coloquial)
+เก็บเงิน | gèp ngəən | Cobrar
+ทั้งหมด | tháng-mòt | En total
+ไม่ต้องทอน | mâi dtɔ̂ɔng thɔɔn | Quédese con el cambio
+`) }
+        ]
+      },
+      {
+        id: 'b2',
+        title: 'Bloque 2: TSL Levels 1–3',
+        subtitle: 'Reading & Writing — 25 categorías',
+        topics: [
+          { id: 'b2-1', name: '1. Comida y cocina', cards: parseVocab(`
+ช็อกโกแลต | chók-goo-lɛ̀t | Chocolate
+กระเทียม | grà-thiam | Ajo
+นมเปรี้ยว | nom bpríaw | Yogur líquido
+ปลาแซลมอน | bplaa sɛɛn-mɔɔn | Salmón
+ผัดกะเพรา | phàt gà-phraw | Salteado con albahaca sagrada
+มะกรูด | má-grùut | Lima kafir
+ข้าวราดแกง | khâaw râat gɛɛng | Arroz con curry
+ของหวาน | khɔ̌ɔng-wăan | Postre / Dulce
+เนย | nəəy | Mantequilla
+แยม | yɛɛm | Mermelada
+น้ำพริก | náam-phrík | Salsa de chile tailandesa
+น้ำพริกหนุ่ม | náam-phrík nùm | Salsa de chile verde del norte
+น้ำพริกอ่อง | náam-phrík ɔ̀ɔng | Salsa de tomate y carne del norte
+แกงฮังเล | gɛɛng hang-lee | Curry hang lay
+แหนม | nɛ̌ɛm | Embutido fermentado de cerdo
+ไส้ถั่ว | sâi thùa | Embutido de legumbres
+แคบหมู | khɛ̂ɛp-mŭu | Cortezas de cerdo fritas
+ข้าวสวย | khâaw sŭay | Arroz blanco al vapor
+น้ำพริกกะปิ | náam-phrík gà-bpì | Salsa de chile y camarón
+น้ำพริกมะขาม | náam-phrík má-khăam | Salsa de chile y tamarindo
+แกงมัสมั่น | gɛɛng mát-sà-màn | Curry massaman
+ต้มข่าไก่ | dtôm khàa gài | Sopa de pollo con galanga y coco
+กะทิ | gà-thí | Leche de coco
+ซุบหน่อไม้ | súp nɔ̀ɔ-máay | Ensalada de brotes de bambú
+ก้อย | gɔ̂ɔy | Ensalada picante de carne cruda
+ข้าวยำ | khâaw yam | Ensalada de arroz con hierbas
+แกงเหลือง | gɛɛng lŭeang | Curry amarillo del sur
+แกงไตปลา | gɛɛng dtai-bplaa | Curry de pescado fermentado
+สะตอผัดกุ้ง | sà-dtɔɔ phàt gûng | Judías sato con gambas
+เครื่องเทศ | khrûeang-thêet | Especias
+ซอส | sɔ́ɔt | Salsa
+`) },
+          { id: 'b2-2', name: '2. Frutas, verduras y plantas', cards: parseVocab(`
+มะขาม | má-khăam | Tamarindo
+หอมแดง | hɔ̌ɔm-dɛɛng | Chalota
+กล้วยหอม | glûay-hɔ̌ɔm | Plátano dulce
+พริกหยวก | phrík yùak | Pimiento dulce
+ฟักทอง | fák-thɔɔng | Calabaza
+แตงกวา | dtaaeng-gwaa | Pepino
+ขมิ้น | khà-mîn | Cúrcuma
+พุทรา | phút-saa | Azufaifa
+ใบชา | bai-chaa | Hoja de té
+ดอกไม้ | dɔ̀ɔk-máay | Flor
+ดอกกุหลาบ | dɔ̀ɔk gù-làap | Rosa
+ดอกกล้วยไม้ | dɔ̀ɔk glûay-máay | Orquídea
+ดอกดาหลา | dɔ̀ɔk daa-lăa | Flor de antorcha
+ดอกบัว | dɔ̀ɔk bua | Flor de loto
+ดอกขจร | dɔ̀ɔk khà-jɔɔn | Flor de Telosma minor
+ต้นไม้ | dtôn-máay | Árbol / Planta
+ต้นไทร | dtôn sai | Higuera de Bengala
+เกสร | gèe-sɔ̌ɔn | Polen
+ธัญพืช | than-yá-phûuet | Cereales / Granos
+`) },
+          { id: 'b2-3', name: '3. Bebidas', cards: parseVocab(`
+เครื่องดื่ม | khrûeang-dùuem | Bebida
+กาแฟเย็น | gaa-fɛɛ yen | Café helado
+ชาเย็น | chaa yen | Té helado
+`) },
+          { id: 'b2-4', name: '4. Países, ciudades extranjeras y continentes', cards: parseVocab(`
+เบลเยียม | been-yiam | Bélgica
+รัสเซีย | rát-sia | Rusia
+เม็กซิโก | mék-sík-goo | México
+อินเดีย | in-dia | India
+เนเธอร์แลนด์ | nee-thəə-lɛɛn | Países Bajos
+ฟินแลนด์ | fin-lɛɛn | Finlandia
+เวียงจันทน์ | wiang-jan | Vientián
+เดนมาร์ก | den-mâak | Dinamarca
+สหรัฐ | sà-hà-rát | Estados Unidos
+ฝรั่งเศส | fà-ràng-sèet | Francia
+สวิตเซอร์แลนด์ | sà-wít-səə-lɛɛn | Suiza
+ทวีปยุโรป | thá-wîip yú-rôop | Continente europeo
+ประเทศอเมริกา | bprà-thêet à-mee-rí-gaa | Estados Unidos / América
+`) },
+          { id: 'b2-5', name: '5. Regiones, provincias y ciudades de Tailandia', cards: parseVocab(`
+ภูเก็ต | phuu-gèt | Phuket
+กรุงเทพ | grung-thêep | Bangkok (corto)
+กรุงเทพมหานคร | grung-thêep má-hăa-ná-khɔɔn | Bangkok (oficial)
+ชลบุรี | chon-bù-rii | Chonburi
+สมุทรสาคร | sà-mùt săa-khɔɔn | Samut Sakhon
+นครศรีธรรมราช | ná-khɔɔn sǐi tham-má-râat | Nakhon Si Thammarat
+นครนายก | ná-khɔɔn naa-yók | Nakhon Nayok
+นครราชสีมา | ná-khɔɔn râat-chá-sǐi-maa | Nakhon Ratchasima
+นครสวรรค์ | ná-khɔɔn sà-wǎn | Nakhon Sawan
+นครปฐม | ná-khɔɔn bpà-thǒm | Nakhon Pathom
+สกลนคร | sà-gon ná-khɔɔn | Sakon Nakhon
+นครพนม | ná-khɔɔn phá-nom | Nakhon Phanom
+กาญจนบุรี | gaan-jà-ná-bù-rii | Kanchanaburi
+เกาะสมุย | gɔ̀ sà-mŭy | Koh Samui
+ภาค | phâak | Región
+ภาคเหนือ | phâak nŭea | Región del norte
+ภาคกลาง | phâak glaang | Región central
+ภาคอีสาน | phâak ii-săan | Región noreste (Isan)
+ภาคใต้ | phâak dtâay | Región del sur
+กรุงศรี | grung sǐi | Ayutthaya (abreviada)
+กรุงศรีอยุธยา | grung sǐi à-yút-thá-yaa | Reino de Ayutthaya
+`) },
+          { id: 'b2-6', name: '6. Lugares y geografía general', cards: parseVocab(`
+สวนส้ม | sŭan sôm | Huerto de naranjos
+สวนดอกไม้ | sŭan dɔ̀ɔk-máay | Jardín de flores
+สวนสัตว์ | sŭan-sàt | Zoológico
+ซูเปอร์มาร์เก็ต | suu-bpəə-maa-gèt | Supermercado
+ตำบล | dtam-bon | Subdistrito
+ศาล | săan | Tribunal / Santuario
+หมู่บ้าน | mùu-bâan | Aldea / Urbanización
+หมู่บ้านจัดสรร | mùu-bâan jàt-săn | Urbanización planificada
+สนามหญ้า | sà-năam yâa | Césped
+คลอง | khlɔɔng | Canal
+น้ำตกห้วยแก้ว | náam-dtòk hûay gɛ̂ɛw | Cascada Huay Kaew
+วัดพระสิงห์ | wát phrá sǐng | Wat Phra Singh
+วัดเจดีย์หลวง | wát jee-dii lŭang | Wat Chedi Luang
+ดอยอินทนนท์ | dɔɔy in-thaa-non | Doi Inthanon
+สวนสิริกิติ์ | sŭan sì-rì-gìt | Parque Sirikit
+สถานที่ท่องเที่ยว | sà-thăan-thîi thɔ̂ng-thîaw | Atracción turística
+บริเวณ | bɔɔ-rí-ween | Área / Zona
+สระ | sà | Estanque / Piscina
+สระน้ำ | sà-náam | Estanque de agua
+`) },
+          { id: 'b2-7', name: '7. Espacios de la casa y viviendas', cards: parseVocab(`
+บ้านเล็ก | bâan lék | Casa pequeña
+บ้านใหม่ | bâan mài | Casa nueva
+บ้านใหญ่ | bâan yài | Casa grande
+ทาวน์เฮาส์ | thaaw-haws | Casa adosada
+คฤหาสน์ | khá-rú-hàat | Mansión
+`) },
+          { id: 'b2-8', name: '8. Ropa, telas y accesorios', cards: parseVocab(`
+เสื้อใหม่ | sûea mài | Camisa nueva
+ผ้าไหม | phâa măi | Seda
+ตุ้มหูพลอย | dtûm-hŭu phlɔɔy | Pendientes de piedras preciosas
+สร้อย | sɔ̂ɔy | Collar
+สร้อยทอง | sɔ̂ɔy thɔɔng | Collar de oro
+สร้อยเงิน | sɔ̂ɔy ngəən | Collar de plata
+แหวนหมั้น | wɛ̌ɛn mân | Anillo de compromiso
+พวงมาลัย | phuang-maa-lai | Guirnalda floral
+กิโมโน | gì-moo-noo | Kimono
+จีวร | jii-wɔɔn | Hábito de monje
+`) },
+          { id: 'b2-9', name: '9. Objetos, muebles, utensilios y transporte', cards: parseVocab(`
+เตียงไม้ | dtiang máay | Cama de madera
+ปากกา | bpàak-gaa | Bolígrafo
+กระทะ | grà-thá | Sartén
+กล้องถ่ายรูป | glɔ̂ɔng thàay-rûup | Cámara de fotos
+ไม้กวาด | máay-gwàat | Escoba
+ประตู | bprà-dtuu | Puerta
+ค่าปรับ | khâa bpràp | Multa
+ไม้แขวนเสื้อ | máay khwɛ̌ɛn sûea | Percha
+ของขวัญ | khɔ̌ɔng-khwăn | Regalo
+ของขวัญวันเกิด | khɔ̌ɔng-khwăn wan-gə̀ət | Regalo de cumpleaños
+เครื่องซักผ้า | khrûeang sák-phâa | Lavadora
+เครื่องบิน | khrûeang-bin | Avión
+ตั๋วเครื่องบิน | dtŭa khrûeang-bin | Billete de avión
+ทัพพี | tháp-phii | Cucharón
+ไมโครเวฟ | mai-kroo-wéef | Microondas
+กราฟ | gràaf | Gráfico
+เทป | thêep | Cinta / Casete
+ลอตเตอรี่ | lɔ́t-dtəə-rîi | Lotería
+ถังขยะ | thăng khà-yà | Papelera
+ลิฟต์ | líp | Ascensor
+การ์ตูน | gaa-dtuun | Cómic / Dibujos animados
+คอมพิวเตอร์ | khɔɔm-phíw-dtəə | Ordenador
+กีตาร์ | gii-dtâa | Guitarra
+กล้องฟิล์ม | glɔ̂ɔng fiim | Cámara analógica
+กรรไกร | gan-grai | Tijeras
+รถบรรทุก | rót ban-thúk | Camión
+เทียนพรรษา | thian phan-săa | Vela de Cuaresma
+ไม้บรรทัด | máay ban-thát | Regla
+ลูกศร | lûuk-sɔ̌ɔn | Flecha
+ไฟจราจร | fai jà-raa-jɔɔn | Semáforo
+โทรศัพท์ | thoo-rá-sàp | Teléfono
+โทรทัศน์ | thoo-rá-thát | Televisión
+นาฬิกาทราย | naa-lí-gaa saay | Reloj de arena
+ม้าหมุน | máa mŭun | Carrusel
+ปิ่นโต | bpìn-dtoo | Fiambrera escalonada
+เหรียญ | rǐan | Moneda / Medalla
+คูปอง | khuu-pɔɔng | Cupón
+การ์ด | gáat | Tarjeta
+บอดี้การ์ด | bɔɔ-dîi-gáat | Guardaespaldas
+`) },
+          { id: 'b2-10', name: '10. Familia y personas', cards: parseVocab(`
+ผู้ชาย | phûu-chaay | Hombre
+คุณยาย | khun yaay | Abuela materna (cortés)
+คุณแม่ | khun mɛ̂ɛ | Madre (cortés)
+คุณย่า | khun yâa | Abuela paterna (cortés)
+ลูกสะใภ้ | lûuk sà-phái | Nuera
+สะใภ้ | sà-phái | Cuñada / Nuera
+ผู้ใหญ่ | phûu-yài | Adulto
+ทุกคน | thúk khon | Todo el mundo
+คนเดียว | khon diaw | Solo/a
+ยักษ์ | yák | Gigante / Ogro
+เศรษฐี | sèet-thǐi | Millonario/a
+ฤๅษี | rûue-sǐi | Ermitaño / Asceta
+ชาวพุทธ | chaaw phút | Budista
+`) },
+          { id: 'b2-11', name: '11. Animales', cards: parseVocab(`
+สุนัข | sù-nák | Perro (formal)
+ลูกสุนัข | lûuk sù-nák | Cachorro
+วาฬ | waan | Ballena
+วาฬสีน้ำเงิน | waan sǐi náam-ngəən | Ballena azul
+ยีราฟ | yii-ráaf | Jirafa
+กระต่าย | grà-dtàay | Conejo
+ลูกกวาง | lûuk gwaang | Cervatillo
+ควาย | khwaay | Búfalo de agua
+แรด | rɛ̂ɛt | Rinoceronte
+หมี | mǐi | Oso
+แมวน้ำ | mɛɛw-náam | Foca
+ไดโนเสาร์ | dai-noo-săw | Dinosaurio
+สัตว์ | sàt | Animal
+ฉลาม | chà-lăam | Tiburón
+นกอินทรี | nók in-sii | Águila
+วานร | waa-nɔɔn | Mono / Simio
+ภมร | phá-mɔɔn | Abeja (literario)
+อุรังอุตัง | ù-rang-ù-dtang | Orangután
+`) },
+          { id: 'b2-12', name: '12. Profesiones y cargos', cards: parseVocab(`
+อาจารย์ | aa-jaan | Profesor universitario
+แพทย์ | phɛ̂ɛt | Médico (formal)
+โหร | hɔ̌ɔn | Astrólogo
+กรรมกร | gam-má-gɔɔn | Obrero / Jornalero
+บริกร | bɔɔ-rí-gɔɔn | Camarero
+นายกรัฐมนตรี | naa-yók rát-thà-mon-dtrii | Primer ministro
+กรรมการ | gam-má-gaan | Árbitro / Jurado
+`) },
+          { id: 'b2-13', name: '13. Partes del cuerpo y rasgos físicos', cards: parseVocab(`
+แขน | khɛ̌ɛn | Brazo
+มือขวา | muue khwăa | Mano derecha
+เท้า | tháaw | Pie
+สมอง | sà-mɔ̌ɔng | Cerebro
+ศีรษะ | sǐi-sà | Cabeza
+เหงือก | ngùeak | Encía
+ผมหยิก | phǒm yìk | Pelo rizado
+แผล | phlɛ̌ɛ | Herida / Cicatriz
+`) },
+          { id: 'b2-14', name: '14. Tiempo, días, estaciones y clima', cards: parseVocab(`
+ตอนเช้า | dtɔɔn cháaw | Por la mañana
+คืนนี้ | khuuen níi | Esta noche
+เมื่อคืน | mûea khuuen | Anoche
+เดือนที่แล้ว | duean thîi lɛ́ɛw | El mes pasado
+เดือนหน้า | duean nâa | El mes que viene
+วันอังคารที่แล้ว | wan ang-khaan thîi lɛ́ɛw | El martes pasado
+วันพุธที่แล้ว | wan phút thîi lɛ́ɛw | El miércoles pasado
+วันเสาร์วันอาทิตย์ที่แล้ว | wan săw wan aa-thít thîi lɛ́ɛw | El fin de semana pasado
+วันพฤหัสฯ | wan phá-rú-hàt | Jueves (abreviatura)
+สัปดาห์ | sàp-daa | Semana
+ฤดูหมอกควัน | rú-duu mɔ̀ɔk khwan | Temporada de humo o bruma
+หมอก | mɔ̀ɔk | Niebla / Bruma
+อาบแดด | àap dɛ̀ɛt | Tomar el sol
+สมัย | sà-măy | Época / Era
+ฤกษ์ | rə̂ək | Momento propicio
+ศตวรรษ | sà-dtà-wát | Siglo
+`) },
+          { id: 'b2-15', name: '15. Colores, sabores y medidas', cards: parseVocab(`
+สีน้ำเงิน | sǐi náam-ngəən | Azul oscuro
+สีฟ้า | sǐi fáa | Azul claro / Celeste
+สีเขียว | sǐi khǐaw | Verde
+สีส้ม | sǐi sôm | Naranja (color)
+สีเหลือง | sǐi lŭeang | Amarillo
+รสจัด | rót jàt | Sabor intenso
+ขนาด | khà-nàat | Tamaño
+`) },
+          { id: 'b2-16', name: '16. Verbos y construcciones verbales', cards: parseVocab(`
+ซักผ้า | sák-phâa | Lavar la ropa
+เห็น | hěn | Ver / Percibir
+บอก | bɔ̀ɔk | Decir / Informar
+เปิด | bpə̀ət | Abrir / Encender
+เข้าใจ | khâw-jai | Entender
+นัด | nát | Quedar / Concertar cita
+ถ่ายรูป | thàay-rûup | Hacer fotos
+ถ่ายภาพ | thàay-phâap | Fotografiar (formal)
+ถูกหวย | thùuk hŭay | Ganar la lotería
+ปลูก | bplùuk | Plantar
+ปลูกต้นไม้ | bplùuk dtôn-máay | Plantar árboles
+ปลูกดอกไม้ | bplùuk dɔ̀ɔk-máay | Plantar flores
+ตรวจ | dtrùat | Revisar / Corregir
+ตรวจการบ้าน | dtrùat gaan-bâan | Corregir la tarea
+เตรียม | dtriam | Preparar
+เตรียมอาหาร | dtriam aa-hăan | Preparar comida
+เป่าขลุ่ย | bpàw khlùi | Tocar la flauta
+ผลักประตู | phlàk bprà-dtuu | Empujar la puerta
+เลี้ยวขวา | líaw khwăa | Girar a la derecha
+โกรธ | gròot | Enfadarse
+พิมพ์ | phim | Teclear / Imprimir
+โพสต์ | phôot | Publicar
+กดไลก์ | gòt lái | Dar like
+ลืม | luuem | Olvidar
+สร้าง | sâang | Construir / Crear
+ทราบ | sâap | Saber (formal)
+แทรก | sɛɛk | Insertar / Colarse
+ใฝ่ | fày | Aspirar a
+ใคร่ | khrâi | Desear (literario)
+หลงใหล | lon-lăy | Estar fascinado
+ใช้ | cháy | Usar / Gastar
+ให้ | hâi | Dar / Para
+สงสาร | sǒng-săan | Sentir pena
+บริจาค | bɔɔ-rí-jàak | Donar
+บริโภค | bɔɔ-rí-phôok | Consumir
+บริหาร | bɔɔ-rí-hăan | Administrar
+ดูแล | duu-lɛɛ | Cuidar
+พยายาม | phá-yaa-yaam | Intentar
+เริ่ม | rə̂əm | Empezar
+ไหว้ | wâay | Hacer el wai
+ขโมย | khà-mooy | Robar
+สำรวจ | săm-rùat | Explorar / Investigar
+กำเนิด | gam-nə̀ət | Nacer / Originarse
+กำราบ | gam-râap | Someter / Dominar
+ปรารถนา | bpràat-thà-năa | Desear / Anhelar
+สามารถ | săa-mâat | Poder / Ser capaz
+โปรดเกล้าฯ | bpròot-glâaw | Conceder (real)
+ทาน | thaan | Comer (cortés)
+ถนอมอาหาร | thà-nɔɔm aa-hăan | Conservar alimentos
+เรียก | rîak | Llamar
+เหมือนกัน | mŭan-gan | Ser igual
+จอง | jɔɔng | Reservar
+อย่า | yàa | No (imperativo)
+อยาก | yàak | Querer
+`) },
+          { id: 'b2-17', name: '17. Adjetivos', cards: parseVocab(`
+โชคดี | chôok-dii | Afortunado/a
+ขี้เกียจ | khîi-gìat | Perezoso/a
+โลภ | lôop | Codicioso/a
+เงียบขรึม | ngîap-khruem | Reservado/a
+ขรุขระ | khrù-khrà | Irregular / Rugoso
+โง่เขลา | nôo-khLăw | Necio/a
+พริกเผ็ด | phrík phèt | Chile picante
+เพลงเพราะ | phleen phró | Canción bonita
+จริง | jing | Verdadero/a
+เสร็จ | sèt | Terminado/a
+เสริม | səəm | Complementario/a
+เศร้า | sâw | Triste
+ทรุดโทรม | trút-throom | Deteriorado/a
+ทราม | traam | Malo/a / Vil
+ใส | săy | Claro / Transparente
+ใบ้ | bâi | Mudo/a
+สมบูรณ์ | sǒm-buun | Completo/a
+บริสุทธิ์ | bɔɔ-rí-sùt | Puro/a
+บริบูรณ์ | bɔɔ-rí-buun | Íntegro/a
+ถาวร | thăa-woon | Permanente
+สนิท | sà-nìt | Íntimo/a
+ยุติธรรม | yút-dtì-tham | Justo/a
+นามธรรม | naam-má-tham | Abstracto/a
+น่ารำคาญ | nâa ram-khaan | Molesto/a
+โบราณ | boo-raan | Antiguo / Ancestral
+กังวล | gang-won | Preocupado/a
+สะดวก | sà-dùak | Cómodo / Práctico
+นิวเคลียร์ | niw-khliia | Nuclear
+กลาง | glang | Medio / Central
+ค่อนข้าง | khôon-khâang | Bastante / Algo
+มีชื่อเสียง | mii chûu-sǐang | Famoso/a
+สำคัญ | săm-khan | Importante
+ตอนบน | dtɔɔn bon | Superior
+ไทย | thai | Tailandés/a
+อังกฤษ | ang-grìt | Inglés/a
+แตกต่าง | dtɛ̀ɛk-dtàang | Diferente
+พื้นบ้าน | phûuen-bâan | Local / Tradicional
+แห้งแล้ง | hɛ̂ɛng-lɛ́ɛng | Árido / Seco
+สด | sòt | Fresco/a
+ประหยัด | bprà-yàt | Económico
+น่าสนใจ | nâa sǒn-jai | Interesante
+`) },
+          { id: 'b2-18', name: '18. Adverbios y expresiones de frecuencia', cards: parseVocab(`
+เลย | ləəy | En absoluto
+แน่นอน | nɛ̂ɛ-nawn | Seguro / Por supuesto
+บางครั้ง | baang khráng | A veces
+ช่วง | chûang | Durante / Periodo
+มักจะ | mák-jà | Soler
+จังเลย | jang ləəy | Mucho / Qué...
+เพิ่ง | phə̂ng | Acabar de
+กำลังจะ...แล้ว | gam-lang jà ... lɛ́ɛw | Estar a punto de
+ส่วนใหญ่ | sùan-yài | La mayoría
+ต่างๆ | dtàang-dtàang | Diversos
+เกือบ | gùeap | Casi
+อาจจะ | àat-jà | Quizá / Tal vez
+ควรจะ | khuan-jà | Debería
+มาก ๆ | mâak mâak | Muchísimo
+บ่อย ๆ | bɔ̀ɔy bɔ̀ɔy | Muy a menudo
+เยอะๆ | yə́ yə́ | Bastante / Muchos
+จริงๆ | jing jing | De verdad
+`) },
+          { id: 'b2-19', name: '19. Preposiciones y locuciones', cards: parseVocab(`
+นอกบ้าน | nôɔk bâan | Fuera de casa
+ด้วย | dûay | Con / Mediante
+ด้วยกัน | dûay-gan | Juntos
+ตั้งแต่ | dtâng-dtɛ̀ɛ | Desde
+`) },
+          { id: 'b2-20', name: '20. Conectores y conjunciones', cards: parseVocab(`
+ก็เลย | gɔ̂ɔ ləəy | Así que / Por eso
+จึง | jueng | Por lo tanto
+ถึงแม้ว่า | thǔeng-mɛ́ɛ-wâa | Aunque
+นอกจากนั้น | nôok-jàak-nán | Además
+เนื่องจาก | nûeang-jàak | Debido a / Ya que
+เช่น | chên | Por ejemplo
+ ได้แก่ | dâay-gɛ̀ɛ | A saber
+ทั้ง...และ | tháng ... lɛ́ | Tanto... como...
+`) },
+          { id: 'b2-21', name: '21. Pronombres y determinantes', cards: parseVocab(`
+มัน | man | Ello / Eso / Lo
+แต่ละ | dtɛ̀ɛ-lá | Cada
+`) },
+          { id: 'b2-22', name: '22. Clasificadores', cards: parseVocab(`
+อย่าง | yàang | Tipo / Clase
+ชนิด | chá-nít | Variedad / Especie
+ประเภท | bprà-phêet | Categoría / Tipo
+กิโลกรัมละ | gì-loo-gram lá | Por kilogramo
+`) },
+          { id: 'b2-23', name: '23. Cortesía y expresiones frecuentes', cards: parseVocab(`
+น่าเสียดาย | nâa sǐa-daay | Qué pena
+ไว้เจอกันใหม่ | wái jəə gan mài | Hasta la próxima
+โอกาสหน้า | oo-gàat nâa | En otra ocasión
+ขึ้นอยู่กับ | khûn yùu gàp | Depender de
+มีความสุข | mii khwaam-sùk | Ser feliz
+เป็นหวัด | bpen wàt | Estar resfriado
+นอนหลับ | nawn làp | Dormir profundamente
+ปวดศีรษะ | bpùat sǐi-sà | Dolor de cabeza
+`) },
+          { id: 'b2-24', name: '24. Cultura, tradición, historia y creencias', cards: parseVocab(`
+ประวัติ | bprà-wàt | Historia / Biografía
+วัฒนธรรม | wát-thá-ná-tham | Cultura
+เอกลักษณ์ | èek-gà-lák | Identidad
+ประเพณี | bprà-phoo-nii | Tradición
+เทศกาล | thêet-sà-gaan | Festival
+สงกรานต์ | sǒng-graan | Songkran
+เทศกาลเข้าพรรษา | thêet-sà-gaan khâw phan-săa | Inicio de Cuaresma budista
+เทศกาลลอยกระทง | thêet-sà-gaan lɔɔy grà-thong | Loy Krathong
+ราช | râat | Real / Monarca
+ราชาศัพท์ | raa-chaa-sàp | Vocabulario real
+ฤทธิ์ | rít | Poder / Efecto
+บุญ | bun | Mérito budista
+ลาภ | lâap | Buena fortuna
+ศรี | sǐi | Gloria / Auspicio
+พร | phɔɔn | Bendición
+เวรกรรม | ween-gam | Karma
+ลางสังหรณ์ | laang săn-hɔ̌ɔn | Presentimiento
+คำสาป | kham sàap | Maldición
+ประชาธิปไตย | bprà-chaa-thíp-bpà-dtai | Democracia
+ราชาธิปไตย | raa-chaa-thíp-bpà-dtai | Monarquía
+ปิตาธิปไตย | bpì-dtaa-thíp-bpà-dtai | Patriarcado
+วรรณกรรม | wan-ná-gam | Literatura
+ประติมากรรม | bprà-dtì-maa-gam | Escultura
+ละคร | lá-khɔɔn | Obra teatral / Drama
+ภาพยนตร์ | phâap-phá-yon | Película / Cine
+มวยไทย | muay thai | Muay Thai
+`) },
+          { id: 'b2-25', name: '25. Lectura, escritura, ciencia y términos generales', cards: parseVocab(`
+ตัวการันต์ | dtua gaa-ran | Consonante muda
+ทัณฑฆาต | than-thá-khâat | Signo diacrítico
+คำศัพท์ | kham-sàp | Vocabulario
+ตัวเลข | dtua-lêek | Cifra / Dígito
+อักษร | àk-sɔ̌ɔn | Letra / Alfabeto
+ปัญหา | bpan-hăa | Problema
+สาเหตุ | săa-hèet | Causa
+เหตุผล | hèet-phǒn | Razón
+โอกาส | oo-gàat | Oportunidad
+อำนาจ | am-nâat | Poder / Autoridad
+สมบัติ | săm-bàt | Patrimonio
+กฎ | gòt | Regla / Ley
+รัฐบาล | rát-thà-baan | Gobierno
+กระทรวง | grà-suan | Ministerio
+โควตา | khhoo-wdtâa | Cuota / Cupo
+บริษัท | bɔɔ-rí-sàt | Empresa
+บริการ | bɔɔ-rí-gaan | Servicio
+บริบท | bɔɔ-rí-bòt | Contexto
+ประโยชน์ | bprà-yòot | Beneficio
+ความสำเร็จ | khwaam săm-rèt | Éxito
+ความรัก | khwaam rák | Amor
+อารมณ์ | aa-rom | Emoción
+จินตนาการ | jin-dtà-naa-gaan | Imaginación
+วิทยาศาสตร์ | wít-thá-yaa-sàat | Ciencia
+คณิตศาสตร์ | khá-nít-dtà-sàat | Matemáticas
+ฟิสิกส์ | fi-sìk | Física
+จิตวิทยา | jìt-wít-thá-yaa | Psicología
+เทคโนโลยี | thêek-noo-loo-yii | Tecnología
+เทคนิค | thêek-ník | Técnica
+ทฤษฎี | thrít-sà-dii | Teoría
+พันธุกรรม | phan-thú-gam | Genética
+กอล์ฟ | gɔ́ɔf | Golf
+เทนนิส | then-nít | Tenis
+เทควันโด | thêek-wan-doo | Taekwondo
+กีฬา | gii-laa | Deporte
+ยาพิษ | yaa-phít | Veneno
+ฮอร์โมน | hɔɔ-moon | Hormona
+ไวรัส | wai-rát | Virus
+วัคซีน | wák-siin | Vacuna
+วิสกี้ | wít-sà-gii | Whisky
+แก๊ส | gɛ́ɛt | Gas
+ค่าไฟ | khâa fai | Factura de electricidad
+ค่าเช่า | khâa châw | Alquiler
+ไฟฟ้า | fai-fáa | Electricidad
+พายุไต้ฝุ่น | phaa-yú dtâay-fùn | Tifón
+ชื่อ | chûu | Nombre
+ภาษาไทย | phaa-săa thai | Idioma tailandés
+`) }
+        ]
+      },
+      {
+        id: 'b3',
+        title: 'Bloque 3: TSL Books 4–5',
+        subtitle: 'Speaking & Listening — 12 temas',
+        topics: [
+          { id: 'b3-1', name: '1. Partes del cuerpo', cards: parseVocab(`
+ร่างกาย | râang-gaai | Cuerpo
+ตัว | dtuua | Cuerpo / Tamaño corporal
+หัว | hŭua | Cabeza
+ผม | phǒm | Pelo / Cabello
+หน้า | nâa | Cara / Rostro
+คิ้ว | khíw | Ceja
+ตา | dtaa | Ojo
+หู | hŭu | Oreja / Oído
+จมูก | jà-mùuk | Nariz
+ปาก | pàak | Boca
+ฟัน | fan | Diente
+ลิ้น | lín | Lengua
+คอ | khaw | Cuello / Garganta
+ไหล่ | lài | Hombro
+แขน | khɛ̌ɛn | Brazo
+มือ | muue | Mano
+หน้าอก | nâa-òk | Pecho
+ท้อง | tháwng | Barriga / Estómago
+เอว | eew | Cintura
+หลัง | lăng | Espalda
+สะโพก | sà-phôok | Cadera
+ขา | khǎa | Pierna
+เข่า | khào | Rodilla
+เท้า | tháo | Pie
+`) },
+          { id: 'b3-2', name: '2. Salud, síntomas y medicina', cards: parseVocab(`
+ความเจ็บป่วย | khwaam-jèp-pùuai | Enfermedad / Dolencia
+ไม่สบาย | mâi-sà-baai | Estar enfermo
+รู้สึกดี | rúu-sùek-dii | Sentirse bien
+รู้สึกเหนื่อย | rúu-sùek-nùueai | Sentirse cansado
+รู้สึกหงุดหงิด | rúu-sùek-ngùt-ngìt | Sentirse irritable
+รู้สึกสดชื่น | rúu-sùek-sòt-chûuen | Sentirse revitalizado
+อาการ | aa-gaan | Síntoma
+ปวด | pùuat | Doler (dolor sordo)
+เจ็บ | jèp | Doler / Herida
+เมื่อย | mûueai | Estar dolorido
+ปวดหัว | pùuat-hŭua | Dolor de cabeza
+ปวดท้อง | pùuat-tháwng | Dolor de estómago
+ปวดฟัน | pùuat-fan | Dolor de muelas
+ปวดตา | pùuat-dtaa | Dolor de ojos
+เจ็บคอ | jèp-khaw | Dolor de garganta
+เจ็บแขน | jèp-khɛ̌ɛn | Dolor de brazo
+เจ็บขา | jèp-khǎa | Dolor de pierna
+เจ็บมือ | jèp-muue | Dolor de mano
+เป็นไข้ / มีไข้ | pen-khâi / mii-khâi | Tener fiebre
+เป็นหวัด | pen-wat | Estar resfriado
+เป็นลม | pen-lom | Desmayarse
+ไอ | ai | Toser
+จาม | jaam | Estornudar
+มีน้ำมูก | mii-nám-mûuk | Tener mocos
+เวียนหัว | wiian-hŭua | Estar mareado
+คลื่นไส้ | khlûuen-sâi | Tener náuseas
+อาเจียน / อ้วก | aa-jiian / ûuak | Vomitar
+ท้องเสีย | tháwng-siia | Tener diarrea
+อาหารเป็นพิษ | aa-hăan-pen-phít | Intoxicación alimentaria
+นอนไม่หลับ | nawn-mâi-làp | Insomnio
+แพ้ | pháe | Ser alérgico a
+คัน | khan | Picar
+ฝุ่น | fùn | Polvo
+นม | nom | Leche
+อาหารทะเล | aa-hǎan-thá-lee | Marisco
+เกสรดอกไม้ | gee-săwn-dawk-mái | Polen
+ถั่ว | thùua | Cacahuete / Legumbre
+กลูเตน | gluu-dteen | Gluten
+ติดโควิด | dtìt-khoo-wít | Contagiarse de COVID
+เมารถ | mao-rót | Marearse en el coche
+มีดบาด | mîit-bàat | Cortarse con cuchillo
+หมากัด | măa-gàt | Morder un perro
+ตกบันได | dtòk-ban-dai | Caerse por escaleras
+สุขภาพ | sùk-khà-phâap | Salud
+หาย | hăai | Curarse
+หายเร็วๆ | hăai-reo-reo | Que te mejores pronto
+ดีขึ้น | dii-khûen | Mejorar
+แย่ลง | yâae-long | Empeorar
+`) },
+          { id: 'b3-3', name: '3. Viajes, turismo y geografía', cards: parseVocab(`
+การเดินทาง | gaan-doen-thaang | Viaje
+ท่องเที่ยว / ไปเที่ยว | thâwng-thîiao / pai-thîiao | Hacer turismo
+ไปหา | pai-hǎa | Ir a visitar
+ใช้เวลา | chái-wee-laa | Tomar tiempo
+นาน | naan | Largo (tiempo)
+สถานที่ท่องเที่ยว | sà-thăan-thîi-thâwng-thîiao | Atracción turística
+ที่พัก | thîi-phák | Alojamiento
+โรงแรม | roong-raem | Hotel
+วันหยุด / วันหยุดยาว | wan-yùt / wan-yùt-yaaw | Día libre / Festivo
+ประเทศ | prà-thêet | País
+ต่างประเทศ | dtàang-prà-thêet | Extranjero
+จังหวัด / ต่างจังหวัด | jang-wàt / dtàang-jang-wat | Provincia
+เมืองหลวง | muueang-lŭuang | Capital
+นักท่องเที่ยว | nák-thâwng-thîiao | Turista
+อากาศ | aa-gàat | Clima / Aire
+เหมือน | mŭuean | Igual / Parecido
+ภาคเหนือ | phâak-nŭuea | Región Norte
+ภาคกลาง | phâak-glaang | Región Central
+ภาคอีสาน | phâak-ii-săan | Región Noreste
+ภาคใต้ | phâak-dtâi | Región Sur
+ภาคตะวันออก | phâak-dtà-wan-awk | Región Este
+ภาคตะวันตก | phâak-dtà-wan-dtòk | Región Oeste
+ทิศตะวันออกเฉียงเหนือ | thít-dtà-wan-awk-chiang-nŭuea | Noreste
+ภูเขา / ดอย | phuu-khǎo / dawy | Montaña
+ทะเล / ชายทะเล | thá-lee / chaai-thá-lee | Mar / Costa
+เกาะ | gàw | Isla
+สวนผลไม้ | sŭuan-phon-lá-mái | Huerto frutal
+อุทยาน | ùt-thá-yaan | Parque nacional
+แม่น้ำ | mâe-nám | Río
+ต้นไม้ | dtôn-mái | Árbol
+ฤดูหนาว | rûue-duu-nǎaw | Invierno
+ฤดูใบไม้ผลิ | rûue-duu-bai-mái-pli | Primavera
+หิมะ | hì-má | Nieve
+ฝนตก | fǒn-dtòk | Llover
+บ้านเกิด | bâan-gààt | Lugar de nacimiento
+กวี / นักกวี / บทกวี | gà-wii / nák-gà-wii / bòt-gà-wii | Poeta / Poesía
+เจ้าชาย | jâo-chaai | Príncipe
+นางเงือก | naang-ngûueak | Sirena
+ยักษ์ | yák | Gigante / Ogro
+ฤๅษี | rûue-sii | Ermitaño
+สัตว์ | sàt | Animal
+มาถึง | maa-thueng | Llegar
+`) },
+          { id: 'b3-4', name: '4. Transporte', cards: parseVocab(`
+รถไฟ | rót-fai | Tren
+รถยนต์ | rót-yon | Coche
+รถมอเตอร์ไซค์ | rót-maw-dtoe-sai | Motocicleta
+รถจักรยาน | rót-jak-grà-yaan | Bicicleta
+รถเมล์ | rót-mee | Autobús urbano
+รถทัวร์ | rót-thuua | Autocar
+รถแท็กซี่ | rót-tháek-sîi | Taxi
+เครื่องบิน | khrûueang-bin | Avión
+เรือ / เรือเฟอร์รี | ruuea / ruuea-fəə-rîi | Barco / Ferry
+สถานีรถไฟ | sà-thăa-nii-rót-fai | Estación de tren
+สถานีขนส่ง | sà-thăa-nii-khăn-sòng | Estación de autobuses
+สนามบิน | sà-năam-bin | Aeropuerto
+ป้ายรถเมล์ | bpâai-rót-mee | Parada de autobús
+ท่าเรือ | thâa-ruuea | Muelle / Puerto
+นั่ง | nâng | Ir en / Sentarse
+ขับ | khàp | Conducir
+ขี่ | khìi | Montar (bici/moto)
+ขึ้น | khûen | Subir
+ลง | long | Bajar
+จอด | jawt | Aparcar / Parar
+รถติด | rót-dtìt | Tráfico / Atasco
+`) },
+          { id: 'b3-5', name: '5. Visados, documentos y trámites', cards: parseVocab(`
+วีซ่า | wii-sâa | Visado
+วีซ่านักเรียน | wii-sâa-nák-riian | Visado de estudiante
+วีซ่าทำงาน | wii-sâa-tham-ngaan | Visado de trabajo
+วีซ่าเกษียณ | wii-sâa-gà-sian | Visado de jubilación
+วีซ่าแต่งงาน | wii-sâa-dtàeng-ngaan | Visado de matrimonio
+วีซ่าอาสาสมัคร | wii-sâa-aa-săa-sà-màk | Visado de voluntariado
+วีซ่านักท่องเที่ยว | wii-sâa-nák-thâwng-thîiao | Visado de turista
+ขอวีซ่า | khăw-wii-sâa | Solicitar visado
+สมัคร | sà-màk | Inscribirse
+ต่อวีซ่า | dtàw-wii-sâa | Renovar visado
+หมดอายุ | mòt-aa-yú | Caducar
+ยกเลิก | yók-lə̂ək | Cancelar
+เจ้าหน้าที่ | jâo-nâa-thîi | Funcionario
+ตรวจคนเข้าเมือง | dtrùuat-khon-khâo-muueang | Inmigración
+เอกสาร | èek-gà-săan | Documento
+ถ่ายเอกสาร | thàai-èek-gà-săan | Fotocopiar
+สำเนาเอกสาร | săm-nao-èek-gà-săan | Copia de documento
+รูปถ่าย | rûup-thàai | Fotografía
+ข้อมูล | khâw-muun | Información / Datos
+หนังสือเดินทาง | năng-sŭue-doen-thaang | Pasaporte
+รอ | raw | Esperar
+เข้าแถว | khâao-thǎew | Hacer fila
+`) },
+          { id: 'b3-6', name: '6. Dinero y bancos', cards: parseVocab(`
+เงิน | ngoen | Dinero
+สตางค์ | sà-dtaang | Satang
+เงินสด | ngoen-sòt | Efectivo
+เงินเหรียญ / เหรียญ | ngoen-riian / riian | Moneda
+แลกเงิน / แลกเหรียญ | lâek-ngoen / lâek-riian | Cambiar dinero
+โอนเงิน / โอนพร้อมเพย์ | oon-ngoen / oon-phrám-phee | Transferir dinero
+ถอนเงิน | thăwn-ngoen | Retirar dinero
+ฝากเงิน | fàak-ngoen | Depositar dinero
+ธนาคาร | thá-naa-khaan | Banco
+ตู้เอทีเอ็ม | dtûu-ee-thii-em | Cajero automático
+บัญชีธนาคาร / เปิดบัญชี | ban-chii-thá-naa-khaan / pààt-ban-chii | Cuenta bancaria
+สมุดบัญชี | sà-mùt-ban-chii | Libreta bancaria
+บัตรเครดิต | bàt-khree-dìt | Tarjeta de crédito
+บัตรประชาชน | bàt-prà-chaa-chon | DNI
+จ่าย | jàai | Pagar
+ลดราคา / ลดหน่อย | lót-raa-khaa / lót-nàwy | Descuento
+ยืม | yuueam | Pedir prestado / Prestar
+คืน | khuuean | Devolver
+หาย | hăai | Perderse
+แนะนำ | náe-nam | Recomendar
+ซื้อของ | sŭue-khăwng | Ir de compras
+`) },
+          { id: 'b3-7', name: '7. Herramientas, utensilios y tareas del hogar', cards: parseVocab(`
+ด้วย | dûuai | Con (instrumento)
+โดย | dooy | Por / Mediante
+ใช้ | chái | Usar / Utilizar
+เครื่องซักผ้า | khrûueang-sák-phâa | Lavadora
+เครื่องดูดฝุ่น | khrûueang-dùut-fùn | Aspiradora
+เครื่องฟอกอากาศ | khrûueang-fâwk-aa-gàat | Purificador de aire
+ไม้กวาด | mái-gwàat | Escoba
+ไม้ถูพื้น / น้ำยาถูพื้น | mái-thu-phúuen / nám-yaa-thuu-phúuen | Fregona
+ผ้า / ผ้าเช็ด | phâa / phâa-chét | Tela / Trapo
+ไมโครเวฟ | mai-kroo-wép | Microondas
+เตาแก๊ส | dtao-gáet | Cocina de gas
+เตาอบ | dtao-òp | Horno
+พัดลม | phát-lom | Ventilador
+มีด | mîit | Cuchillo
+ช้อน | cháwn | Cuchara
+ส้อม | sâwm | Tenedor
+ตะเกียบ | dtà-giap | Palillos
+เครื่องปรุง | khrûueang-prung | Condimentos
+ผงชูรส | phong-chuu-rót | MSG
+ตู้ / ชั้นวางของ | dtûu / chán-waang-khăwng | Armario / Estantería
+ผ้าปูที่นอน | phâa-puu-thîi-nawn | Sábana
+ตัด | dtàt | Cortar
+หั่น | hàn | Rebanar
+สับ | sàp | Picar finamente
+ปอก | bpàwk | Pelar
+ทำความสะอาด | tham-khwaam-sà-àat | Limpiar
+เช็ด | chét | Secar / Limpiar
+ถู | thùu | Fregar (suelo)
+ล้าง / ล้างจาน | láang / láang-jaan | Lavar platos
+ซัก | sák | Lavar ropa
+จัดบ้าน | jàt-bâan | Ordenar la casa
+ข้าวของ | khâaw-khăwng | Cosas / Enseres
+เสียหาย | siia-hǎai | Dañarse
+ไฟฟ้าลัดวงจร | fai-fáa-lát-wong-jawn | Cortocircuito
+การไฟฟ้า | gaan-fai-fáa | Autoridad eléctrica
+ประปา | prà-paa | Agua corriente
+ช่าง | châang | Técnico / Mecánico
+`) },
+          { id: 'b3-8', name: '8. Pasatiempos, intereses y actividades', cards: parseVocab(`
+งานอดิเรก | ngaan-à-di-rèek | Pasatiempo / Hobby
+เวลาว่าง | wee-laa-wâang | Tiempo libre
+กิจกรรม | gìtjà-gam | Actividad
+สนใจ / ความสนใจ | sõn-jai / khwaam-son-jai | Interés
+เดินป่า | doen-bpàa | Senderismo
+เล่นกีฬา / ออกกำลังกาย | lên-gii-laa / àwk-gam-lang-gaai | Hacer deporte
+เล่นดนตรี | lên-don-dtrii | Tocar instrumento
+ถ่ายรูป | thàai-rûup | Hacer fotos
+ทำขนม / อบขนม | tham-khà-năm / òp-khà-năm | Repostería
+ขี่จักรยาน | khìi-jak-grà-yaan | Montar en bici
+ทำงานฝีมือ | tham-ngaan-fii-muue | Manualidades
+ทำสวน | tham-sŭuan | Jardinería
+ทำสมาธิ | tham-sà-maa-thí | Meditar
+ตกปลา | dtòk-plaa | Pescar
+เขียนบล็อก | khǐan-bláwk | Escribir un blog
+ตั้งแคมป์ | dtâng-kháem | Acampar
+ทำคลิปวิดีโอ | tham-klip-wí-dii-oo | Hacer videoclips
+สะสม | sà-săm | Coleccionar
+อ่านการ์ตูน | àan-gaa-dtuun | Leer cómics
+เขียนโปรแกรม | khǐan-proo-graem | Programar
+ขายของออนไลน์ | khăai-khăwng-awn-laai | Vender en línea
+ทำงานจิตอาสา | tham-ngaan-jit-aa-săa | Voluntariado
+วิทยาศาสตร์ | wít-thá-yaa-sàat | Ciencia
+ประวัติศาสตร์ | prà-wat-saat | Historia
+กีฬา | gii-laa | Deportes
+ดนตรี | don-dtrii | Música
+ศิลปะ | săn-lá-pà | Arte
+ธุรกิจ / นักธุรกิจ | thú-rá-gìt / nák-thú-rá-gìt | Negocio / Empresario
+การลงทุน | gaan-long-thun | Inversión
+การเมือง | gaan-muueang | Política
+เทคโนโลยี | théek-noo-loo-yii | Tecnología
+วัฒนธรรม | wát-thá-ná-tham | Cultura
+สิ่งแวดล้อม | sing-wáet-láwm | Medio ambiente
+การศึกษา | gaan-sùek-săa | Educación
+ผ่อนคลาย | phàwn-khlaai | Relajarse
+`) },
+          { id: 'b3-9', name: '9. Adjetivos con น่า', cards: parseVocab(`
+น่าสนใจ | nâa-son-jai | Interesante
+น่ากลัว | nâa-gluua | Aterrador
+น่าตื่นเต้น | nâa-dtùuen-dtên | Emocionante
+น่าเบื่อ | nâa-bùuea | Aburrido
+น่ารัก | nâa-rák | Tierno / Adorable
+น่าดู | nâa-duu | Que vale la pena ver
+น่ากิน | nâa-gin | Apetitoso
+น่าเกลียด | nâa-gliat | Feo
+น่ารำคาญ | nâa-ram-khaan | Molesto
+น่าประทับใจ | nâa-prà-tháp-jai | Impresionante
+`) },
+          { id: 'b3-10', name: '10. Adverbios de frecuencia', cards: parseVocab(`
+ตลอด | dtà-làwt | Siempre
+เสมอ | sà-mə̌ə | Siempre
+มักจะ | mák-jà | A menudo
+เป็นประจำ | pen-prà-jam | Regularmente
+บ่อย / บ่อยๆ | bàwy / bàwy-bàwy | Frecuentemente
+บ่อยแค่ไหน | bàwy-khâe-năi | ¿Con qué frecuencia?
+บางครั้ง | baang-khráng | A veces
+เป็นบางโอกาส | pen-baang-oo-gàat | De vez en cuando
+ไม่ค่อย | mâi-kháwy | Rara vez
+แทบจะไม่ | thâep-jà-mâi | Casi nunca
+ไม่เคย | mâi-khoei | Nunca
+`) },
+          { id: 'b3-11', name: '11. Verbos de opinión, comunicación y situaciones', cards: parseVocab(`
+คิดว่า | khít-wâa | Pensar que
+พูดว่า | phûut-wâa | Decir que
+บอกว่า | bàwk-wâa | Contar que
+ตอบว่า | dtàwp-wâa | Responder que
+ถามว่า | thăam-wâa | Preguntar si
+ได้ยินว่า | dâi-yin-wâa | Oír decir que
+ได้ข่าวว่า | dâi-khàaw-wâa | Enterarse de que
+ลือ(กัน)ว่า | luue-(gan)-wâa | Rumorearse que
+รู้ว่า | rúu-wâa | Saber que (informal)
+ทราบว่า | sâap-wâa | Saber que (formal)
+เห็นด้วย | hěn-dûuai | Estar de acuerdo
+ไม่เห็นด้วย | mâi-hěn-dûuai | No estar de acuerdo
+ถูก(ต้อง) | thùuk-(dtâwng) | Correcto
+ผิด | phit | Incorrecto
+โกหก | goo-hòk | Mentir
+สัญญา | săn-yaa | Prometer
+เลิกกัน | lâàk-gan | Romper una relación
+ไฟดับ | fai-dàp | Corte eléctrico
+น้ำไม่ไหล | nám-mâi-lăi | Corte de agua
+รถเสีย | rót-sǐa | Averiarse el coche
+รถสตาร์ทไม่ติด | rót-sà-dtàat-mâi-dtit | No arrancar
+น้ำท่วม | nám-thûam | Inundación
+แผ่นดินไหว | phàen-din-wăi | Terremoto
+ไฟไหม้ | fai-mâai | Incendio
+มีพายุฝน | mii-paa-yú-fon | Tormenta
+ภัยพิบัติ | phai-phí-bàt | Desastre
+ติดธุระ | dtìt-thú-rá | Estar ocupado
+น้ำมันหมด | nám-man-mòt | Sin gasolina
+ลืม | luueam | Olvidar
+ด่วน | dùuan | Urgente
+รีบ | rîip | Darse prisa
+กะทันหัน | gà-than-hăn | De repente
+`) },
+          { id: 'b3-12', name: '12. Gramática, conectores, partículas y modales', cards: parseVocab(`
+ก็ | gâw | Entonces / Pues / También
+ก็เลย | gâw-loei | Así que / Por eso
+ก็ได้ | gâw-dâi | Está bien / Puede ser
+งั้น | ngán | Entonces
+ยังไงก็ | yang-ngai-gâw | De todas formas
+และ | láe | Y
+แต่ | dtàe | Pero
+หรือ | rŭue | O
+รึเปล่า | rûue-plào | ¿No?
+รึยัง | rûue-yang | ¿Todavía no? / ¿Ya?
+เพราะ / เพราะว่า | phráw / phráw-wâa | Porque
+ถ้า | thâa | Si (condicional)
+สมมติว่า | sǒm-mút-wâa | Suponiendo que
+ว่า | wâa | Que
+เช่น | chên | Por ejemplo
+ส่วนใหญ่ | sùuan-yài | La mayoría
+เหมือนกัน | műuean-gan | Igual / También
+คล้าย | khláai | Parecido a
+เกี่ยวกับ | gìaw-gàp | Acerca de
+และอื่นๆ | láe-ùuen-ùuen | Etcétera
+ก่อน | gàwn | Antes
+หลัง / หลังจาก | lăng / lăng-jàak | Después
+ตั้งแต่ | dtâng-dtàe | Desde
+ถึง | thueng | Hasta
+ภายใน | phaai-nai | Dentro de
+ตอน | dtawn | Cuando
+เมื่อกี้ | mûuea-gîi | Hace un momento
+เพิ่ง | phə̂ng | Acabar de
+กำลัง | gam-lang | Estar + gerundio
+จะ | jà | Futuro
+อาจจะ | àat-jà | Quizás
+คง | khong | Probablemente
+ควร(จะ) | khuan-(jà) | Debería
+ต้อง | dtâwng | Tener que
+จำเป็นต้อง | jam-pen-dtâwng | Ser necesario
+อย่า | yàa | No (imperativo)
+เคย / ไม่เคย | khoei / mâi-khoei | Haber hecho / Nunca
+กัน / ด้วยกัน | gan / dûuai-gan | Juntos
+กว่า | gwàa | Más... que
+ที่สุด | thîi-sùt | El más
+เกินไป | goen-pai | Demasiado
+หน่อย | nàwy | Un poco
+เลย | loei | En absoluto / Muy
+จัง / จังเลย | jang / jang-loei | ¡Qué...!
+จริงๆ | jing-jing | De verdad
+นะ | ná | Partícula suavizadora
+ล่ะ | lâ | ¿Y...?
+สิ | sì | Partícula de énfasis
+ทำไม | tham-mai | Por qué
+ยังไง | yang-ngai | Cómo
+อะไรดี / ที่ไหนดี | à-rai-dii / thîi-năi-dii | ¿Qué/Dónde sería bueno?
+การ + [Verbo] | gaan + [Verbo] | Nominalización
+ความ + [Adjetivo/Verbo] | khwaam + [Adj/Verbo] | Sustantivo abstracto
+น่า + [Verbo] | nâa + [Verbo] | Adjetivo ("que da...")
+`) }
+        ]
+      }
+    ];
+
+    // Persistencia SRS v3
+    const KEY_FONT = 'tsl_thai_font_v3';
+    const KEY_STATE = 'tsl_thai_state_v3';
+    const ALLOWED_FONTS = ['Sarabun', 'Noto Serif Thai'];
+
+    const state = {
+      blockId: 'b1',
+      topicId: 'b1-1',
+      dir: 'th-es',         // 'th-es' | 'es-th' | 'mix'
+      filter: 'all',        // 'all' | 'pending' | 'mastered'
+      view: 'study',        // 'study' | 'table'
+      showRomOnFront: true,
+      splitVariants: true,
+      index: 0,
+      revealed: false,
+      mixCurrent: 'th-es',
+      search: '',
+      srs: {},              // { [thai]: { reps, intervalDays, ease, dueAt, status } }
+      customCards: {},      // { [topicId]: [[th, rom, es], ...] }
+      sessionReviewedCount: 0,
+      sessionDone: false
+    };
+
+    let deck = [];
+    let reviewedThisSession = new Set();
+
+    function defaultSrsRecord(now = Date.now()) {
+      return {
+        reps: 0,
+        intervalDays: 0,
+        ease: 2.5,
+        dueAt: now,
+        status: 'new' // 'new' | 'learning' | 'review' | 'mastered'
+      };
+    }
+
+    function getSrsRecord(thai) {
+      const rec = state.srs[thai];
+      if (!rec) return defaultSrsRecord(0);
+      return {
+        reps: Number(rec.reps) || 0,
+        intervalDays: Number(rec.intervalDays) || 0,
+        ease: Number(rec.ease) || 2.5,
+        dueAt: Number(rec.dueAt) || 0,
+        status: rec.status || 'new'
+      };
+    }
+
+    function formatInterval(days) {
+      if (days < 1 / 24) {
+        const mins = Math.max(1, Math.round(days * 24 * 60));
+        return `${mins} min`;
+      }
+      if (days < 1) {
+        const hrs = Math.max(1, Math.round(days * 24));
+        return `${hrs} h`;
+      }
+      if (days < 30) {
+        const d = Math.round(days * 10) / 10;
+        return `${Number.isInteger(d) ? d : d.toFixed(1)} d`;
+      }
+      const months = Math.round((days / 30) * 10) / 10;
+      return `${Number.isInteger(months) ? months : months.toFixed(1)} mes`;
+    }
+
+    function computeSchedule(rec, rating) {
+      const now = Date.now();
+      let ease = Math.max(1.3, rec.ease || 2.5);
+      let reps = rec.reps || 0;
+      let intervalDays = rec.intervalDays || 0;
+      let status = rec.status || 'new';
+
+      if (rating === 'again') {
+        reps = 0;
+        intervalDays = 10 / (24 * 60); // 10 minutos
+        ease = Math.max(1.3, ease - 0.2);
+        status = 'again';
+      } else if (rating === 'hard') {
+        if (reps === 0) {
+          intervalDays = 0.5; // 12 horas en primera revisión
+        } else {
+          intervalDays = Math.max(1, intervalDays * 1.2);
+        }
+        ease = Math.max(1.3, ease - 0.15);
+        reps += 1;
+        status = 'hard';
+      } else if (rating === 'good') {
+        if (reps === 0) {
+          intervalDays = 1;
+        } else if (reps === 1) {
+          intervalDays = 3;
+        } else {
+          intervalDays = intervalDays * ease;
+        }
+        reps += 1;
+        status = 'good';
+      } else if (rating === 'easy') {
+        if (reps === 0) {
+          intervalDays = 4;
+        } else {
+          intervalDays = Math.max(4, intervalDays * ease * 1.35);
+        }
+        ease = ease + 0.15;
+        reps += 1;
+        status = 'easy';
+      }
+
+      const dueAt = now + intervalDays * 86400000;
+      return { reps, intervalDays, ease, dueAt, status };
+    }
+
+    function formatDueLabel(rec) {
+      const now = Date.now();
+      if (rec.reps === 0 && rec.status === 'new') return 'Lista ahora';
+      const diffMs = rec.dueAt - now;
+      if (diffMs <= 0) return 'Lista ahora';
+      const mins = Math.max(1, Math.round(diffMs / 60000));
+      if (mins < 60) return `En espera (${mins} min)`;
+      const hrs = Math.round(diffMs / 3600000);
+      if (hrs < 24) return `En espera (${hrs} h)`;
+      const days = Math.round(diffMs / 86400000);
+      return `En espera (${days} d)`;
+    }
+
+    function isMastered(rec) {
+      return rec.status === 'easy' || rec.intervalDays >= 7;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(KEY_STATE, JSON.stringify({
+          srs: state.srs,
+          customCards: state.customCards,
+          dir: state.dir,
+          showRomOnFront: state.showRomOnFront,
+          splitVariants: state.splitVariants
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const savedFont = localStorage.getItem(KEY_FONT);
+        setThaiFont(ALLOWED_FONTS.includes(savedFont) ? savedFont : 'Sarabun', false);
+
+        const raw = localStorage.getItem(KEY_STATE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.srs && typeof parsed.srs === 'object') state.srs = parsed.srs;
+          if (parsed.customCards && typeof parsed.customCards === 'object') state.customCards = parsed.customCards;
+          if (parsed.dir) state.dir = parsed.dir;
+          if (typeof parsed.showRomOnFront === 'boolean') state.showRomOnFront = parsed.showRomOnFront;
+          if (typeof parsed.splitVariants === 'boolean') state.splitVariants = parsed.splitVariants;
+        }
+      } catch (_) {}
+    }
+
+    function setThaiFont(fontName, notify = true) {
+      const safe = ALLOWED_FONTS.includes(fontName) ? fontName : 'Sarabun';
+      const fallback = safe === 'Noto Serif Thai'
+        ? '"Noto Serif Thai", "Noto Sans Thai", Thonburi, Tahoma, serif'
+        : '"Sarabun", "Noto Sans Thai", Thonburi, Tahoma, sans-serif';
+      document.documentElement.style.setProperty('--thai-font', fallback);
+      const sel = document.getElementById('thaiFontSelect');
+      if (sel) sel.value = safe;
+      try { localStorage.setItem(KEY_FONT, safe); } catch (_) {}
+      if (notify) toast(`Tipografía tai: ${safe}`);
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-3'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3');
+        setTimeout(() => el.classList.add('hidden'), 200);
+      }, 2200);
+    }
+
+    function getTopicCards(topic) {
+      const extra = state.customCards[topic.id] || [];
+      return expandSlashEntries([...topic.cards, ...extra], state.splitVariants);
+    }
+
+    function getBlock() {
+      return BLOCKS.find(b => b.id === state.blockId) || BLOCKS[0];
+    }
+
+    function getTopic() {
+      const b = getBlock();
+      return b.topics.find(t => t.id === state.topicId) || b.topics[0];
+    }
+
+    function buildDeck(shuffle = false, options = {}) {
+      const { forceAll = false, resetSession = true } = options;
+      const now = Date.now();
+      const q = state.search.trim().toLowerCase();
+      const cards = getTopicCards(getTopic());
+
+      if (resetSession) {
+        reviewedThisSession = new Set();
+        state.sessionReviewedCount = 0;
+        state.sessionDone = false;
+      }
+
+      const filtered = cards.filter(([th, rom, es]) => {
+        const rec = getSrsRecord(th);
+        const mastered = isMastered(rec);
+        if (state.filter === 'mastered' && !mastered) return false;
+        if (state.filter === 'pending' && mastered) return false;
+        if (!forceAll && rec.dueAt > now) return false;
+        if (q) {
+          return th.toLowerCase().includes(q) || rom.toLowerCase().includes(q) || es.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      if (shuffle) {
+        for (let i = filtered.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+        }
+      } else {
+        filtered.sort((a, b) => getSrsRecord(a[0]).dueAt - getSrsRecord(b[0]).dueAt);
+      }
+
+      deck = filtered;
+      state.index = 0;
+      state.revealed = false;
+      state.sessionDone = deck.length === 0;
+      state.mixCurrent = state.dir === 'mix' ? (Math.random() < 0.5 ? 'th-es' : 'es-th') : state.dir;
+    }
+
+    // Voz th-TH
+    let thaiAudioEl = null;
+    let audioPlaySeq = 0;
+
+    function stopAllThaiAudio() {
+      audioPlaySeq += 1;
+      if (thaiAudioEl) {
+        try {
+          thaiAudioEl.pause();
+          thaiAudioEl.onended = null;
+          thaiAudioEl.onerror = null;
+          thaiAudioEl.removeAttribute('src');
+          thaiAudioEl.load();
+        } catch (_) {}
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+    }
+
+    function pickBestThaiVoice(voices) {
+      const thVoices = (voices || []).filter(v => v.lang && v.lang.toLowerCase().startsWith('th'));
+      if (!thVoices.length) return null;
+      const scoreVoice = (v) => {
+        const name = (v.name || '').toLowerCase();
+        let score = 0;
+        if (name.includes('premwadee') || name.includes('achara')) score += 90;
+        if (name.includes('natural') || name.includes('neural')) score += 75;
+        if (name.includes('google')) score += 65;
+        if (name.includes('premium') || name.includes('enhanced') || name.includes('siri')) score += 55;
+        if (v.localService === true) score += 20;
+        if (v.lang.toLowerCase() === 'th-th') score += 10;
+        return score;
+      };
+      return thVoices.sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+    }
+
+    function checkThaiVoice() {
+      const statusEl = document.getElementById('voiceStatus');
+      if (!('speechSynthesis' in window)) {
+        statusEl.textContent = 'Voz tailandesa (única)';
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices();
+      const best = pickBestThaiVoice(voices);
+      if (best) {
+        statusEl.textContent = `Voz: ${best.name}`;
+      } else {
+        statusEl.textContent = 'Voz th-TH (TTS único)';
+      }
+    }
+
+    function playFallbackThaiAudio(text, rate, seq) {
+      if (seq !== audioPlaySeq) return;
+      try {
+        if (!thaiAudioEl) {
+          thaiAudioEl = new Audio();
+        }
+        thaiAudioEl.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&q=${encodeURIComponent(text)}`;
+        thaiAudioEl.playbackRate = Math.min(1.25, Math.max(0.6, rate));
+        thaiAudioEl.onended = () => {
+          if (seq === audioPlaySeq) {
+            thaiAudioEl.removeAttribute('src');
+          }
+        };
+        thaiAudioEl.onerror = () => {
+          if (seq === audioPlaySeq) toast('Audio no disponible');
+        };
+        thaiAudioEl.play().catch(() => {
+          if (seq === audioPlaySeq) toast('No se pudo reproducir audio tailandés');
+        });
+      } catch (_) {
+        if (seq === audioPlaySeq) toast('Audio no disponible');
+      }
+    }
+
+    function speakThai(text, rate = 0.9) {
+      if (!text) return;
+      const clean = text.replace(/[()]/g, '').trim();
+      if (!clean) return;
+
+      stopAllThaiAudio();
+      const seq = audioPlaySeq;
+
+      const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+      const bestVoice = pickBestThaiVoice(voices);
+
+      // Si hay voz nativa th-TH disponible, usar EXCLUSIVAMENTE esa voz (nunca lanzar fallback en paralelo)
+      if (bestVoice && 'speechSynthesis' in window) {
+        try {
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'th-TH';
+          u.voice = bestVoice;
+          u.rate = rate;
+          u.pitch = 1.0;
+          let fallbackUsed = false;
+          u.onerror = () => {
+            if (seq !== audioPlaySeq || fallbackUsed) return;
+            fallbackUsed = true;
+            playFallbackThaiAudio(clean, rate, seq);
+          };
+          setTimeout(() => {
+            if (seq !== audioPlaySeq) return;
+            window.speechSynthesis.speak(u);
+          }, 30);
+          return;
+        } catch (_) {
+          playFallbackThaiAudio(clean, rate, seq);
+          return;
+        }
+      }
+
+      playFallbackThaiAudio(clean, rate, seq);
+    }
+
+    // Renderizado
+    function renderBreakdown() {
+      const grid = document.getElementById('breakdownGrid');
+      const totalEl = document.getElementById('auditGrandTotal');
+      let grandTotal = 0;
+
+      grid.innerHTML = BLOCKS.map(block => {
+        let blockSum = 0;
+        const rows = block.topics.map(t => {
+          const count = getTopicCards(t).length;
+          blockSum += count;
+          return `<li class="flex items-center justify-between gap-2 py-0.5"><span class="truncate">${t.name}</span><span class="font-semibold shrink-0">${count}</span></li>`;
+        }).join('');
+        grandTotal += blockSum;
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="flex items-center justify-between font-bold text-indigo-950 dark:text-amber-300 mb-1.5">
+              <span class="truncate">${block.title}</span>
+              <span>${blockSum}</span>
+            </div>
+            <ul class="space-y-0.5 text-slate-600 dark:text-slate-300">${rows}</ul>
+          </div>
+        `;
+      }).join('');
+
+      const diff = grandTotal - 1300;
+      const diffLabel = diff >= 0 ? `+${diff}` : `${diff}`;
+      totalEl.textContent = `${grandTotal} tarjetas (obj. ~1300, ${diffLabel})`;
+    }
+
+    function renderBlocks() {
+      const grid = document.getElementById('blocksGrid');
+      grid.innerHTML = '';
+      let total = 0;
+      let masteredTotal = 0;
+
+      BLOCKS.forEach(block => {
+        let bTotal = 0;
+        let bMastered = 0;
+        block.topics.forEach(t => {
+          const cards = getTopicCards(t);
+          bTotal += cards.length;
+          cards.forEach(([th]) => {
+            if (isMastered(getSrsRecord(th))) bMastered++;
+          });
+        });
+        total += bTotal;
+        masteredTotal += bMastered;
+
+        const active = block.id === state.blockId;
+        const pct = bTotal ? Math.round((bMastered / bTotal) * 100) : 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-4 rounded-2xl border transition flex flex-col gap-2 ${
+          active
+            ? 'bg-indigo-950 text-white border-indigo-900 dark:bg-slate-800 dark:border-amber-500 shadow'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm sm:text-base">${block.title}</div>
+              <div class="text-xs ${active ? 'text-indigo-200 dark:text-slate-300' : 'text-slate-500 dark:text-slate-400'}">${block.subtitle}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">${bTotal}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden ${active ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800'}">
+            <div class="h-full ${active ? 'bg-amber-400' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.blockId = block.id;
+          state.topicId = block.topics[0].id;
+          state.index = 0;
+          buildDeck();
+          render();
+        });
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('totalCardsCount').textContent = total;
+      const gPct = total ? Math.round((masteredTotal / total) * 100) : 0;
+      document.getElementById('globalProgressLabel').textContent = `${masteredTotal} / ${total} (${gPct}%)`;
+      document.getElementById('globalProgressBar').style.width = `${gPct}%`;
+    }
+
+    function renderTopics() {
+      const now = Date.now();
+      const block = getBlock();
+      const list = document.getElementById('topicsList');
+      list.innerHTML = '';
+      document.getElementById('topicsCountBadge').textContent = block.topics.length;
+
+      block.topics.forEach(t => {
+        const cards = getTopicCards(t);
+        const readyCount = cards.filter(([th]) => getSrsRecord(th).dueAt <= now).length;
+        const waitingCount = cards.length - readyCount;
+        const active = t.id === state.topicId;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl text-sm flex items-center justify-between gap-2 transition ${
+          active
+            ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-900 dark:text-amber-300 font-semibold border border-indigo-200 dark:border-indigo-800'
+            : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="truncate">${t.name}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${readyCount} listas • ${waitingCount} en espera</div>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full shrink-0 ${readyCount > 0 ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 font-semibold' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}">${readyCount}/${cards.length}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.topicId = t.id;
+          buildDeck(false, { forceAll: false, resetSession: true });
+          render();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderToolbar() {
+      document.querySelectorAll('.dir-btn').forEach(b => {
+        const on = b.dataset.dir === state.dir;
+        b.className = `dir-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${on ? 'bg-white dark:bg-slate-900 text-indigo-900 dark:text-amber-400 shadow-sm' : 'text-slate-500'}`;
+      });
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const on = b.dataset.filter === state.filter;
+        b.className = `filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${on ? 'bg-white dark:bg-slate-900 text-indigo-900 dark:text-amber-400 shadow-sm' : 'text-slate-500'}`;
+      });
+      document.getElementById('toggleRomCheckbox').checked = state.showRomOnFront;
+      document.getElementById('toggleSplitCheckbox').checked = state.splitVariants;
+      document.getElementById('viewSwitchBtn').textContent = state.view === 'study' ? 'Vista Tabla' : 'Vista Estudio';
+    }
+
+    function renderStudy() {
+      const now = Date.now();
+      const topic = getTopic();
+      const allCards = getTopicCards(topic);
+      const readyTotal = allCards.filter(([th]) => getSrsRecord(th).dueAt <= now).length;
+      const waitingTotal = allCards.length - readyTotal;
+
+      document.getElementById('activeTopicTitle').textContent = topic.name;
+      document.getElementById('dueBadge').textContent = `${readyTotal} listas • ${waitingTotal} en espera`;
+      document.getElementById('activeTopicStats').textContent = state.sessionDone
+        ? `Sesión terminada (${state.sessionReviewedCount} repasadas)`
+        : `${deck.length} en cola de sesión`;
+      document.getElementById('cardCounter').textContent = deck.length ? `${state.index + 1} / ${deck.length}` : '0 / 0';
+
+      const stage = document.getElementById('cardStage');
+      const empty = document.getElementById('emptyState');
+      const completed = document.getElementById('completedState');
+      const frontEl = document.getElementById('cardFront');
+      const backEl = document.getElementById('cardBack');
+
+      if (!deck.length || state.sessionDone) {
+        stage.classList.add('hidden');
+        document.querySelectorAll('.rate-btn').forEach(b => b.disabled = true);
+
+        const hasAnyFiltered = allCards.some(([th, rom, es]) => {
+          const q = state.search.trim().toLowerCase();
+          if (!q) return true;
+          return th.toLowerCase().includes(q) || rom.toLowerCase().includes(q) || es.toLowerCase().includes(q);
+        });
+
+        if (!hasAnyFiltered && state.search.trim()) {
+          empty.classList.remove('hidden');
+          completed.classList.add('hidden');
+          return;
+        }
+
+        empty.classList.add('hidden');
+        completed.classList.remove('hidden');
+
+        const futureDue = allCards
+          .map(([th]) => getSrsRecord(th).dueAt)
+          .filter(t => t > now)
+          .sort((a, b) => a - b);
+
+        document.getElementById('completedSummary').textContent =
+          `Repasaste ${state.sessionReviewedCount} palabra(s) en esta sesión. Quedan ${waitingTotal} en espera por tiempo.`;
+
+        if (futureDue.length) {
+          const nextRec = { reps: 1, status: 'review', dueAt: futureDue[0] };
+          const nextDate = new Date(futureDue[0]).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+          document.getElementById('completedNextDue').textContent =
+            `Próxima palabra disponible: ${formatDueLabel(nextRec).replace('En espera ', '')} (${nextDate}).`;
+        } else {
+          document.getElementById('completedNextDue').textContent = 'No hay palabras bloqueadas por tiempo en esta lista.';
+        }
+        return;
+      }
+
+      stage.classList.remove('hidden');
+      empty.classList.add('hidden');
+      completed.classList.add('hidden');
+      document.querySelectorAll('.rate-btn').forEach(b => b.disabled = false);
+
+      // Transición simple sin 3D
+      if (state.revealed) {
+        frontEl.className = 'card-face-transition card-face-hidden min-h-[350px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-9 flex flex-col items-center justify-between';
+        backEl.className = 'card-face-transition card-face-visible min-h-[350px] bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-3xl border border-indigo-800 shadow-sm p-6 sm:p-9 flex flex-col items-center justify-between';
+      } else {
+        frontEl.className = 'card-face-transition card-face-visible min-h-[350px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-9 flex flex-col items-center justify-between';
+        backEl.className = 'card-face-transition card-face-hidden min-h-[350px] bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-3xl border border-indigo-800 shadow-sm p-6 sm:p-9 flex flex-col items-center justify-between';
+      }
+
+      const [th, rom, es] = deck[state.index];
+      const rec = getSrsRecord(th);
+      const direction = state.dir === 'mix' ? state.mixCurrent : state.dir;
+
+      const statusBadge = document.getElementById('cardStatusBadge');
+      statusBadge.textContent = isMastered(rec) ? 'Dominada' : rec.status === 'learning' ? 'Aprendiendo' : rec.reps > 0 ? 'Repaso' : 'Nueva';
+      document.getElementById('cardDueLabel').textContent = formatDueLabel(rec);
+
+      // Previews dinámicos de Anki
+      document.getElementById('previewAgain').textContent = formatInterval(computeSchedule(rec, 'again').intervalDays);
+      document.getElementById('previewHard').textContent = formatInterval(computeSchedule(rec, 'hard').intervalDays);
+      document.getElementById('previewGood').textContent = formatInterval(computeSchedule(rec, 'good').intervalDays);
+      document.getElementById('previewEasy').textContent = formatInterval(computeSchedule(rec, 'easy').intervalDays);
+
+      const frontBadge = document.getElementById('frontBadge');
+      const frontMain = document.getElementById('frontMain');
+      const frontRom = document.getElementById('frontRom');
+      const frontAudio = document.getElementById('frontAudioControls');
+
+      const backBadge = document.getElementById('backBadge');
+      const backMain = document.getElementById('backMain');
+      const backRom = document.getElementById('backRom');
+      const backAudio = document.getElementById('backAudioControls');
+      document.getElementById('backTopicLabel').textContent = topic.name;
+
+      if (direction === 'th-es') {
+        frontBadge.textContent = 'Tailandés';
+        frontMain.textContent = th;
+        frontMain.className = 'font-thai text-4xl sm:text-6xl font-bold break-words max-w-full';
+        frontRom.textContent = rom;
+        frontRom.classList.toggle('hidden', !state.showRomOnFront);
+        frontAudio.classList.remove('hidden');
+        frontAudio.classList.add('flex');
+
+        backBadge.textContent = 'Español';
+        backMain.textContent = es;
+        backMain.className = 'text-3xl sm:text-5xl font-bold break-words max-w-full';
+        backRom.textContent = '';
+        backRom.classList.add('hidden');
+        backAudio.classList.add('hidden');
+        backAudio.classList.remove('flex');
+      } else {
+        frontBadge.textContent = 'Español';
+        frontMain.textContent = es;
+        frontMain.className = 'text-3xl sm:text-5xl font-bold break-words max-w-full';
+        frontRom.classList.add('hidden');
+        frontAudio.classList.add('hidden');
+        frontAudio.classList.remove('flex');
+
+        backBadge.textContent = 'Tailandés';
+        backMain.textContent = th;
+        backMain.className = 'font-thai text-4xl sm:text-6xl font-bold break-words max-w-full';
+        backRom.textContent = rom;
+        backRom.classList.remove('hidden');
+        backAudio.classList.remove('hidden');
+        backAudio.classList.add('flex');
+      }
+    }
+
+    function renderTable() {
+      const now = Date.now();
+      const topic = getTopic();
+      document.getElementById('tableTopicTitle').textContent = topic.name;
+      document.getElementById('tableCountLabel').textContent = `${deck.length} entradas`;
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      deck.forEach(([th, rom, es]) => {
+        const rec = getSrsRecord(th);
+        const ready = rec.dueAt <= now;
+        const dueLabel = formatDueLabel(rec);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-thai text-lg font-semibold">${th}</td>
+          <td class="py-3 px-4 text-amber-600 dark:text-amber-400 font-medium">${rom}</td>
+          <td class="py-3 px-4">${es}</td>
+          <td class="py-3 px-4 text-center">
+            <button type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-xs font-semibold">🔊</button>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <button type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+              ready ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300'
+              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+            }">${dueLabel}</button>
+          </td>
+        `;
+        const [audioBtn, statusBtn] = tr.querySelectorAll('button');
+        audioBtn.addEventListener('click', () => speakThai(th, 0.9));
+        statusBtn.addEventListener('click', () => {
+          if (rec.reps === 0 && rec.status === 'new') {
+            state.srs[th] = computeSchedule(rec, 'good');
+            toast('Programada en 1 d');
+          } else {
+            delete state.srs[th];
+            toast('SRS reiniciado en la tarjeta');
+          }
+          saveState();
+          buildDeck();
+          render();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function render() {
+      renderBlocks();
+      renderBreakdown();
+      renderTopics();
+      renderToolbar();
+      const study = document.getElementById('studyView');
+      const table = document.getElementById('tableView');
+      if (state.view === 'study') {
+        study.classList.remove('hidden');
+        table.classList.add('hidden');
+        renderStudy();
+      } else {
+        study.classList.add('hidden');
+        table.classList.remove('hidden');
+        renderTable();
+      }
+    }
+
+    function toggleReveal() {
+      if (!deck.length) return;
+      state.revealed = !state.revealed;
+      renderStudy();
+    }
+
+    function nextCard() {
+      if (!deck.length) return;
+      state.index = (state.index + 1) % deck.length;
+      state.revealed = false;
+      state.mixCurrent = state.dir === 'mix' ? (Math.random() < 0.5 ? 'th-es' : 'es-th') : state.dir;
+      renderStudy();
+    }
+
+    function prevCard() {
+      if (!deck.length) return;
+      state.index = (state.index - 1 + deck.length) % deck.length;
+      state.revealed = false;
+      state.mixCurrent = state.dir === 'mix' ? (Math.random() < 0.5 ? 'th-es' : 'es-th') : state.dir;
+      renderStudy();
+    }
+
+    function rateCard(rating) {
+      if (!deck.length || state.sessionDone) return;
+      const [th] = deck[state.index];
+      const currentRec = getSrsRecord(th);
+      const nextRec = computeSchedule(currentRec, rating);
+      state.srs[th] = nextRec;
+      saveState();
+
+      reviewedThisSession.add(th);
+      state.sessionReviewedCount = reviewedThisSession.size;
+
+      const labelMap = { again: 'Repasar', hard: 'Difícil', good: 'Bien', easy: 'Muy fácil' };
+      toast(`${labelMap[rating]} → ${formatInterval(nextRec.intervalDays)}`);
+
+      // Avanzar en la cola de sesión SIN reinsertar la tarjeta en el bucle de la misma ronda
+      if (state.index + 1 < deck.length) {
+        state.index += 1;
+        state.revealed = false;
+        state.mixCurrent = state.dir === 'mix' ? (Math.random() < 0.5 ? 'th-es' : 'es-th') : state.dir;
+      } else {
+        state.sessionDone = true;
+        state.revealed = false;
+      }
+
+      render();
+    }
+
+    // Eventos
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      buildDeck();
+      render();
+      checkThaiVoice();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = checkThaiVoice;
+      }
+
+      document.getElementById('thaiFontSelect').addEventListener('change', e => setThaiFont(e.target.value, true));
+      document.getElementById('themeToggleBtn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+      document.getElementById('toggleBreakdownBtn').addEventListener('click', () => {
+        const grid = document.getElementById('breakdownGrid');
+        const btn = document.getElementById('toggleBreakdownBtn');
+        const open = !grid.classList.contains('hidden');
+        grid.classList.toggle('hidden', open);
+        grid.classList.toggle('grid', !open);
+        btn.textContent = open ? 'Ver desglose por tema' : 'Ocultar desglose';
+      });
+      document.getElementById('cardBox').addEventListener('click', e => {
+        if (e.target.closest('.audio-btn')) return;
+        toggleReveal();
+      });
+
+      document.querySelectorAll('.audio-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (!deck.length || state.sessionDone) return;
+          const rate = parseFloat(btn.dataset.rate) || 0.9;
+          speakThai(deck[state.index][0], rate);
+        });
+      });
+
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const rating = btn.dataset.rating;
+          if (rating) rateCard(rating);
+        });
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', prevCard);
+      document.getElementById('nextBtn').addEventListener('click', nextCard);
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        buildDeck(true, { forceAll: false, resetSession: true });
+        render();
+        toast('Lista barajada');
+      });
+
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dir = btn.dataset.dir;
+          state.revealed = false;
+          state.mixCurrent = state.dir === 'mix' ? (Math.random() < 0.5 ? 'th-es' : 'es-th') : state.dir;
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          buildDeck(false, { forceAll: false, resetSession: true });
+          render();
+        });
+      });
+
+      document.getElementById('toggleRomCheckbox').addEventListener('change', e => {
+        state.showRomOnFront = e.target.checked;
+        saveState();
+        renderStudy();
+      });
+
+      document.getElementById('toggleSplitCheckbox').addEventListener('change', e => {
+        state.splitVariants = e.target.checked;
+        saveState();
+        buildDeck(false, { forceAll: false, resetSession: true });
+        render();
+        toast(state.splitVariants ? 'Variantes (/) divididas' : 'Variantes (/) agrupadas');
+      });
+
+      document.getElementById('viewSwitchBtn').addEventListener('click', () => {
+        state.view = state.view === 'study' ? 'table' : 'study';
+        render();
+      });
+
+      document.getElementById('restartQueueBtn').addEventListener('click', () => {
+        buildDeck(false, { forceAll: false, resetSession: true });
+        render();
+      });
+
+      document.getElementById('freeReviewBtn').addEventListener('click', () => {
+        buildDeck(true, { forceAll: true, resetSession: true });
+        render();
+        toast('Repaso libre activado para esta lista');
+      });
+
+      document.getElementById('openTableFromCompletedBtn').addEventListener('click', () => {
+        state.view = 'table';
+        render();
+      });
+
+      document.getElementById('showAllBtn').addEventListener('click', () => {
+        state.filter = 'all';
+        state.search = '';
+        document.getElementById('searchInput').value = '';
+        buildDeck(false, { forceAll: false, resetSession: true });
+        render();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        state.index = 0;
+        buildDeck();
+        render();
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        state.srs = {};
+        saveState();
+        buildDeck();
+        render();
+        toast('Programación SRS reiniciada');
+      });
+
+      // Modal Importar / Exportar
+      const modal = document.getElementById('ioModal');
+      document.getElementById('openIoModalBtn').addEventListener('click', () => {
+        document.getElementById('jsonTextarea').value = JSON.stringify({
+          srs: state.srs,
+          customCards: state.customCards
+        }, null, 2);
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('closeIoModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+
+      document.getElementById('addLinesBtn').addEventListener('click', () => {
+        const added = parseVocab(document.getElementById('linesTextarea').value);
+        if (!added.length) return toast('No se detectaron líneas válidas');
+        const tId = getTopic().id;
+        if (!state.customCards[tId]) state.customCards[tId] = [];
+        state.customCards[tId].push(...added);
+        saveState();
+        document.getElementById('linesTextarea').value = '';
+        buildDeck();
+        render();
+        toast(`${added.length} tarjeta(s) añadidas`);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({ srs: state.srs, customCards: state.customCards }, null, 2);
+        document.getElementById('jsonTextarea').value = payload;
+        const blob = new Blob([payload], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tsl-thai-flashcards-srs-backup.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('JSON exportado');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+          if (parsed.srs && typeof parsed.srs === 'object') state.srs = parsed.srs;
+          if (parsed.customCards && typeof parsed.customCards === 'object') state.customCards = parsed.customCards;
+          saveState();
+          buildDeck();
+          render();
+          modal.classList.add('hidden');
+          toast('JSON importado');
+        } catch (_) {
+          toast('JSON inválido');
+        }
+      });
+
+      // Atajos de teclado
+      document.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.code === 'Space') { e.preventDefault(); toggleReveal(); }
+        else if (e.key === 'ArrowRight') nextCard();
+        else if (e.key === 'ArrowLeft') prevCard();
+        else if (e.key === '1') rateCard('again');
+        else if (e.key === '2') rateCard('hard');
+        else if (e.key === '3') rateCard('good');
+        else if (e.key === '4') rateCard('easy');
+        else if (e.key.toLowerCase() === 'r' && deck.length) speakThai(deck[state.index][0], 0.9);
+      });
+    });
+  </script>
+</body>
+</html>
